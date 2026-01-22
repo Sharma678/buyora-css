@@ -11,6 +11,7 @@ const ContentEditPage = () => {
     const [order, setOrder] = useState(0);
     const [isActive, setIsActive] = useState(true);
     const [content, setContent] = useState('{}'); // JSON string for flexibility
+    const [slug, setSlug] = useState('');
 
     // UI state for specific type editing could be better, but for now JSON string is simplest "CMS"
     // Ideally we switch fields based on type.
@@ -28,7 +29,12 @@ const ContentEditPage = () => {
                 setType(data.type);
                 setOrder(data.order);
                 setIsActive(data.isActive);
-                setContent(JSON.stringify(data.content, null, 2));
+                setSlug(data.slug || '');
+                if (data.type === 'page') {
+                    setContent(data.content); // Keep as string HTML
+                } else {
+                    setContent(JSON.stringify(data.content, null, 2));
+                }
                 setLoading(false);
             } catch (err) {
                 setError(err.message);
@@ -47,11 +53,15 @@ const ContentEditPage = () => {
         e.preventDefault();
         try {
             let parsedContent;
-            try {
-                parsedContent = JSON.parse(content);
-            } catch (e) {
-                alert('Invalid JSON in content field');
-                return;
+            if (type === 'page') {
+                parsedContent = content; // Send raw HTML string
+            } else {
+                try {
+                    parsedContent = JSON.parse(content);
+                } catch (e) {
+                    alert('Invalid JSON in content field');
+                    return;
+                }
             }
 
             const config = {
@@ -68,6 +78,7 @@ const ContentEditPage = () => {
                     type,
                     order,
                     isActive,
+                    slug,
                     content: parsedContent
                 },
                 config
@@ -99,7 +110,13 @@ const ContentEditPage = () => {
                             <option value="hero_slider">Hero Slider</option>
                             <option value="product_grid">Product Grid</option>
                             <option value="feature_block">Feature Block</option>
+                            <option value="page">Page (Generic)</option>
                         </select>
+                    </div>
+
+                    <div style={{ marginBottom: '1rem' }}>
+                        <label style={{ display: 'block' }}>Slug (For Pages, e.g., 'privacy-policy')</label>
+                        <input type="text" value={slug} onChange={(e) => setSlug(e.target.value)} style={{ width: '100%', padding: '0.5rem' }} placeholder="privacy-policy" />
                     </div>
 
                     <div style={{ marginBottom: '1rem' }}>
@@ -107,18 +124,31 @@ const ContentEditPage = () => {
                         <input type="number" value={order} onChange={(e) => setOrder(e.target.value)} style={{ width: '100%', padding: '0.5rem' }} />
                     </div>
 
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block' }}>Content (JSON)</label>
-                        <textarea
-                            value={content}
-                            onChange={(e) => setContent(e.target.value)}
-                            style={{ width: '100%', padding: '0.5rem', height: '200px', fontFamily: 'monospace' }}
-                        ></textarea>
-                        <small style={{ color: '#666' }}>
-                            For <b>hero_slider</b>: {`{ "slides": [{ "image": "url", "title": "...", "link": "..." }] }`}<br />
-                            For <b>product_grid</b>: {`{ "category": "electronics", "limit": 4 }`}
-                        </small>
-                    </div>
+                    {type === 'page' ? (
+                        <div style={{ marginBottom: '1rem' }}>
+                            <label style={{ display: 'block' }}>HTML Content</label>
+                            <textarea
+                                value={content}
+                                onChange={(e) => setContent(e.target.value)}
+                                style={{ width: '100%', padding: '0.5rem', height: '400px' }}
+                                placeholder="<p>Enter HTML content here...</p>"
+                            ></textarea>
+                            <small>Use simple HTML tags like &lt;p&gt;, &lt;h2&gt;, &lt;ul&gt;, etc.</small>
+                        </div>
+                    ) : (
+                        <div style={{ marginBottom: '1rem' }}>
+                            <label style={{ display: 'block' }}>Content (JSON)</label>
+                            <textarea
+                                value={content}
+                                onChange={(e) => setContent(e.target.value)}
+                                style={{ width: '100%', padding: '0.5rem', height: '200px', fontFamily: 'monospace' }}
+                            ></textarea>
+                            <small style={{ color: '#666' }}>
+                                For <b>hero_slider</b>: {`{ "slides": [{ "image": "url", "title": "...", "link": "..." }] }`}<br />
+                                For <b>product_grid</b>: {`{ "category": "electronics", "limit": 4 }`}
+                            </small>
+                        </div>
+                    )}
 
                     <div style={{ marginBottom: '1rem' }}>
                         <label>

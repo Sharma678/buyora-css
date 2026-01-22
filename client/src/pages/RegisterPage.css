@@ -1,0 +1,141 @@
+/* RegisterPage.css */
+
+.register-page-root {
+    display: flex;
+    min-height: 100vh;
+    background-color: #fff;
+}
+
+/* --- Left Side: Form Section --- */
+.register-form-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem 4rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Title */
+.register-title {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 2rem;
+    padding-bottom: 0.5rem;
+}
+
+/* Error Message */
+.register-error {
+    background-color: #fef2f2;
+    color: #ef4444;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    border: 1px solid #fecaca;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 0.5rem;
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    background-color: #fff;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.1);
+}
+
+.form-input::placeholder {
+    color: #cbd5e1;
+}
+
+/* Submit Button */
+.register-submit-btn {
+    width: 100%;
+    padding: 0.875rem;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    margin-top: 0.5rem;
+}
+
+.register-submit-btn:hover {
+    background-color: #365314;
+}
+
+/* Footer / Login Link */
+.register-footer {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.register-link {
+    color: #4f46e5;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.register-link:hover {
+    text-decoration: underline;
+}
+
+/* --- Right Side: Image Section --- */
+.register-image-container {
+    flex: 1;
+    display: none;
+    background-color: #f0fdf4;
+    position: relative;
+    overflow: hidden;
+}
+
+@media (min-width: 768px) {
+    .register-image-container {
+        display: block;
+    }
+}
+
+.register-hero-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .register-form-container {
+        padding: 2rem 1.5rem;
+    }
+}

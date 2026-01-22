@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
-import { auth, db } from '../firebase';
+import { auth } from '../firebase';
 import axios from 'axios';
+import loginImg from '../assets/LoginPage.png';
+import './RegisterPage.css';
 
 const RegisterPage = () => {
     const [name, setName] = useState('');
@@ -40,8 +41,7 @@ const RegisterPage = () => {
             // 2. Update profile with display name
             await updateProfile(user, { displayName: name });
 
-            // 3. Create user document in Firestore via our backend (to ensure consistency)
-            // or directly. Let's use the backend to follow the hybrid model established.
+            // 3. Create user document in Firestore via our backend
             const token = await user.getIdToken();
             const config = {
                 headers: {
@@ -50,7 +50,7 @@ const RegisterPage = () => {
                 }
             };
 
-            const { data } = await axios.post('/api/users', { name, email, uid: user.uid }, config);
+            await axios.post('/api/users', { name, email, uid: user.uid }, config);
 
             // 4. Update local state
             const newUserInfo = {
@@ -69,62 +69,85 @@ const RegisterPage = () => {
     };
 
     return (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
-            <div className="card" style={{ width: '400px' }}>
-                <h1 style={{ textAlign: 'center' }}>Register</h1>
-                {error && <div style={{ color: 'red', marginBottom: '1rem' }}>{error}</div>}
-                <form onSubmit={submitHandler}>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Name</label>
-                        <input
-                            type="text"
-                            placeholder="Enter name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            style={{ width: '100%', padding: '0.5rem', borderRadius: '0.25rem', border: '1px solid #ddd' }}
-                            required
-                        />
+        <div className="register-page-root">
+            {/* Left Side - Form */}
+            <div className="register-form-container">
+                <div style={{ maxWidth: '400px', width: '100%', margin: '0 auto' }}>
+                    <h1 className="register-title">Create Account</h1>
+
+                    {error && <div className="register-error">{error}</div>}
+
+                    <form onSubmit={submitHandler}>
+                        <div className="form-group">
+                            <label className="form-label" htmlFor="name">Full Name</label>
+                            <input
+                                id="name"
+                                type="text"
+                                className="form-input"
+                                placeholder="Enter your full name"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label" htmlFor="email">Email Address</label>
+                            <input
+                                id="email"
+                                type="email"
+                                className="form-input"
+                                placeholder="Enter your email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label" htmlFor="password">Password</label>
+                            <input
+                                id="password"
+                                type="password"
+                                className="form-input"
+                                placeholder="Create a password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label" htmlFor="confirmPassword">Confirm Password</label>
+                            <input
+                                id="confirmPassword"
+                                type="password"
+                                className="form-input"
+                                placeholder="Confirm your password"
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <button type="submit" className="register-submit-btn">
+                            Sign Up
+                        </button>
+                    </form>
+
+                    <div className="register-footer">
+                        Already have an account? <Link to={redirect ? `/login?redirect=${redirect}` : '/login'} className="register-link">Login here</Link>
                     </div>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Email Address</label>
-                        <input
-                            type="email"
-                            placeholder="Enter email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            style={{ width: '100%', padding: '0.5rem', borderRadius: '0.25rem', border: '1px solid #ddd' }}
-                            required
-                        />
-                    </div>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Password</label>
-                        <input
-                            type="password"
-                            placeholder="Enter password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            style={{ width: '100%', padding: '0.5rem', borderRadius: '0.25rem', border: '1px solid #ddd' }}
-                            required
-                        />
-                    </div>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Confirm Password</label>
-                        <input
-                            type="password"
-                            placeholder="Confirm password"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            style={{ width: '100%', padding: '0.5rem', borderRadius: '0.25rem', border: '1px solid #ddd' }}
-                            required
-                        />
-                    </div>
-                    <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                        Register
-                    </button>
-                </form>
-                <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-                    Have an Account? <Link to={redirect ? `/login?redirect=${redirect}` : '/login'}>Login</Link>
                 </div>
+            </div>
+
+            {/* Right Side - Image */}
+            <div className="register-image-container">
+                <img
+                    src={loginImg}
+                    alt="Register Feature"
+                    className="register-hero-img"
+                />
             </div>
         </div>
     );

@@ -5,7 +5,8 @@ const {
     getAdminSections,
     createSection,
     updateSection,
-    deleteSection
+    deleteSection,
+    getContentBySlug
 } = require('../controllers/contentController');
 const { protect, admin } = require('../middleware/authMiddleware');
 const { db } = require('../config/firebase');
@@ -13,6 +14,7 @@ const { db } = require('../config/firebase');
 router.route('/sections').get(getSections).post(protect, admin, createSection);
 router.route('/admin/sections').get(protect, admin, getAdminSections);
 router.route('/sections/:id').put(protect, admin, updateSection).delete(protect, admin, deleteSection);
+router.route('/slug/:slug').get(getContentBySlug);
 
 router.route('/sections/:id').get(async (req, res) => {
     const doc = await db.collection('content').doc(req.params.id).get();

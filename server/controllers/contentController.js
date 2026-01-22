@@ -32,11 +32,27 @@ const getAdminSections = asyncHandler(async (req, res) => {
     res.json(sections);
 });
 
+// @desc    Get content by slug
+// @route   GET /api/content/slug/:slug
+// @access  Public
+const getContentBySlug = asyncHandler(async (req, res) => {
+    const slug = req.params.slug;
+    const snapshot = await db.collection('content').where('slug', '==', slug).where('isActive', '==', true).limit(1).get();
+
+    if (!snapshot.empty) {
+        const doc = snapshot.docs[0];
+        res.json({ _id: doc.id, ...doc.data() });
+    } else {
+        res.status(404);
+        throw new Error('Page not found');
+    }
+});
+
 // @desc    Create section
 // @route   POST /api/content/sections
 // @access  Private/Admin
 const createSection = asyncHandler(async (req, res) => {
-    const { type, title, content, order, isActive } = req.body;
+    const { type, title, content, order, isActive, slug } = req.body;
 
     const newSection = {
         type,
@@ -44,6 +60,7 @@ const createSection = asyncHandler(async (req, res) => {
         content,
         order: order || 0,
         isActive: isActive !== undefined ? isActive : true,
+        slug: slug || '',
         createdAt: new Date().toISOString()
     };
 
@@ -65,7 +82,8 @@ const updateSection = asyncHandler(async (req, res) => {
             title: req.body.title || doc.data().title,
             content: req.body.content || doc.data().content,
             order: req.body.order !== undefined ? req.body.order : doc.data().order,
-            isActive: req.body.isActive !== undefined ? req.body.isActive : doc.data().isActive
+            isActive: req.body.isActive !== undefined ? req.body.isActive : doc.data().isActive,
+            slug: req.body.slug !== undefined ? req.body.slug : (doc.data().slug || '')
         };
 
         await docRef.update(updates);
@@ -97,5 +115,6 @@ module.exports = {
     getAdminSections,
     createSection,
     updateSection,
-    deleteSection
+    deleteSection,
+    getContentBySlug
 };

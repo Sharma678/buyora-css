@@ -80,7 +80,7 @@
 .login-submit-btn {
     width: 100%;
     padding: 0.875rem;
-    background-color: #3f6212;
+    background-color: var(--primary-color);
     /* Dark Green like reference */
     color: white;
     border: none;

@@ -90,7 +90,10 @@ const ContentListPage = () => {
                             <tr key={section._id} style={{ borderBottom: '1px solid #eee' }}>
                                 <td style={{ padding: '0.5rem' }}>{section.order}</td>
                                 <td style={{ padding: '0.5rem' }}>{section.title}</td>
-                                <td style={{ padding: '0.5rem' }}>{section.type}</td>
+                                <td style={{ padding: '0.5rem' }}>
+                                    {section.type}
+                                    {section.slug && <span style={{ display: 'block', fontSize: '0.8rem', color: '#666' }}>({section.slug})</span>}
+                                </td>
                                 <td style={{ padding: '0.5rem' }}>{section.isActive ? 'Yes' : 'No'}</td>
                                 <td style={{ padding: '0.5rem' }}>
                                     <Link to={`/admin/content/${section._id}/edit`} className="btn" style={{ marginRight: '0.5rem', backgroundColor: '#e2e8f0' }}>
