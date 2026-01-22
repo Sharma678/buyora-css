@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
@@ -64,10 +64,16 @@ const DashboardIcon = () => (
 export default function Header() {
     const navigate = useNavigate();
     const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+
+    const toggleProfileDropdown = () => {
+        setShowProfileDropdown(!showProfileDropdown);
+    };
 
     const logoutHandler = async () => {
         await signOut(auth);
         localStorage.removeItem('userInfo');
+        setShowProfileDropdown(false);
         navigate('/login');
     };
 
@@ -154,15 +160,46 @@ export default function Header() {
 
                         {/* Profile / Auth */}
                         {userInfo ? (
-                            <button
-                                type="button"
-                                aria-label="Logout"
-                                className="header-action-btn"
-                                onClick={logoutHandler}
+                            <div 
+                                className="profile-dropdown-container"
+                                onMouseEnter={() => setShowProfileDropdown(true)}
+                                onMouseLeave={() => setShowProfileDropdown(false)}
                             >
-                                <ProfileIcon />
-                                <span className="action-label">Logout</span>
-                            </button>
+                                <button
+                                    type="button"
+                                    aria-label="Profile menu"
+                                    className="header-action-btn"
+                                    onClick={toggleProfileDropdown}
+                                >
+                                    <ProfileIcon />
+                                    <span className="action-label">Account</span>
+                                </button>
+                                {showProfileDropdown && (
+                                    <div 
+                                        className="profile-dropdown-menu"
+                                        onMouseEnter={() => setShowProfileDropdown(true)}
+                                        onMouseLeave={() => setShowProfileDropdown(false)}
+                                    >
+                                        <button
+                                            type="button"
+                                            className="dropdown-item"
+                                            onClick={() => {
+                                                navigate('/profile');
+                                                setShowProfileDropdown(false);
+                                            }}
+                                        >
+                                            Profile
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="dropdown-item logout-item"
+                                            onClick={logoutHandler}
+                                        >
+                                            Logout
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                         ) : (
                             <button
                                 type="button"

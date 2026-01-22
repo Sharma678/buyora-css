@@ -179,3 +179,54 @@
         display: flex;
     }
 }
+
+/* Profile Dropdown Styles */
+.profile-dropdown-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.profile-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.375rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    min-width: 12rem;
+    z-index: 30;
+}
+
+.dropdown-item {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: #374151;
+    transition: background-color 0.2s;
+}
+
+.dropdown-item:hover {
+    background-color: #f3f4f6;
+}
+
+.dropdown-item:first-child {
+    border-radius: 0.375rem 0.375rem 0 0;
+}
+
+.logout-item {
+    border-top: 1px solid #e5e7eb;
+    border-radius: 0 0 0.375rem 0.375rem;
+    color: #dc2626;
+}
+
+.logout-item:hover {
+    background-color: #fee2e2;
+}
