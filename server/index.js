@@ -28,6 +28,7 @@ app.use('/api/categories', require('./routes/categoryRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
 app.use('/api/content', require('./routes/contentRoutes'));
+app.use('/api/cart', require('./routes/cartRoutes'));
 
 const path = require('path');
 

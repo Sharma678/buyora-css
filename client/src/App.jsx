@@ -19,14 +19,18 @@ import CategoryEditPage from './pages/admin/CategoryEditPage';
 import OrderListPage from './pages/admin/OrderListPage';
 import ContentListPage from './pages/admin/ContentListPage';
 import ContentEditPage from './pages/admin/ContentEditPage';
+import ProfilePage from './pages/ProfilePage';
+import GenericPage from './pages/GenericPage';
+import Footer from './components/Footer';
 
 function App() {
   return (
     <Router>
       <Header />
-      <main style={{ minHeight: '80vh' }}>
+      <main style={{ minHeight: '80vh', paddingBottom: '2rem' }}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/product/:id" element={<ProductPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -36,6 +40,8 @@ function App() {
           <Route path="/payment" element={<PaymentPage />} />
           <Route path="/placeorder" element={<PlaceOrderPage />} />
           <Route path="/order/:id" element={<OrderPage />} />
+          <Route path="/page/:slug" element={<GenericPage />} />
+
           <Route path="/admin/dashboard" element={<DashboardPage />} />
           <Route path="/admin/products" element={<ProductListPage />} />
           <Route path="/admin/products/bulk" element={<BulkUploadPage />} />
@@ -47,9 +53,7 @@ function App() {
           <Route path="/admin/content/:id/edit" element={<ContentEditPage />} />
         </Routes>
       </main>
-      <footer style={{ textAlign: 'center', padding: '1rem', marginTop: '2rem', borderTop: '1px solid var(--border-color)' }}>
-        <p>&copy; {new Date().getFullYear()} Buyora</p>
-      </footer>
+      <Footer />
     </Router>
   );
 }

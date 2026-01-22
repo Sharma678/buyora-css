@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase';
+import axios from 'axios';
 import loginImg from '../assets/LoginPage.png';
 import './LoginPage.css';
 
@@ -15,6 +16,59 @@ const LoginPage = () => {
     const navigate = useNavigate();
 
     const redirect = location.search ? location.search.split('=')[1] : '/';
+
+    const handleGoogleLogin = async () => {
+        try {
+            const provider = new GoogleAuthProvider();
+            const result = await signInWithPopup(auth, provider);
+            const user = result.user;
+
+            // Get ID Token
+            const token = await user.getIdToken();
+
+            // Check if user exists in Firestore
+            const userDocRef = doc(db, 'users', user.uid);
+            const userDocSnap = await getDoc(userDocRef);
+
+            let isAdmin = false;
+            let name = user.displayName || user.email;
+
+            if (!userDocSnap.exists()) {
+                // Create user if not exists (using backend to match register flow)
+                const config = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    }
+                };
+
+                await axios.post('/api/users', {
+                    name: user.displayName || user.email.split('@')[0],
+                    email: user.email,
+                    uid: user.uid
+                }, config);
+            } else {
+                const userData = userDocSnap.data();
+                isAdmin = userData.isAdmin || false;
+                name = userData.name || name;
+            }
+
+            const userInfo = {
+                _id: user.uid,
+                name: name,
+                email: user.email,
+                token: token,
+                isAdmin: isAdmin
+            };
+
+            localStorage.setItem('userInfo', JSON.stringify(userInfo));
+            navigate(redirect);
+
+        } catch (err) {
+            console.error(err);
+            setError(err.message || "Google Sign In Failed");
+        }
+    };
 
     const submitHandler = async (e) => {
         e.preventDefault();
@@ -100,16 +154,17 @@ const LoginPage = () => {
                         <span>Or</span>
                     </div>
 
-                    {/* Social Login Placeholders - Visual Only, as per 'aesthetic' request but no functional changes */}
+                    {/* Social Login */}
                     <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
-                        <button type="button" style={{ flex: 1, padding: '0.6rem', border: '1px solid #e2e8f0', borderRadius: '0.5rem', background: 'white', cursor: 'not-allowed', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }} disabled>
+                        <button
+                            type="button"
+                            onClick={handleGoogleLogin}
+                            style={{ flex: 1, padding: '0.6rem', border: '1px solid #e2e8f0', borderRadius: '0.5rem', background: 'white', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}
+                        >
                             <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" style={{ width: '1.25rem' }} />
                             <span style={{ fontSize: '0.9rem', color: '#1f2937' }}>Google</span>
                         </button>
-                        <button type="button" style={{ flex: 1, padding: '0.6rem', border: '1px solid #e2e8f0', borderRadius: '0.5rem', background: 'white', cursor: 'not-allowed', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }} disabled>
-                            <img src="https://www.svgrepo.com/show/511330/apple-173.svg" alt="Apple" style={{ width: '1.25rem' }} />
-                            <span style={{ fontSize: '0.9rem', color: '#1f2937' }}>Apple</span>
-                        </button>
+
                     </div>
 
                     <div className="login-footer">

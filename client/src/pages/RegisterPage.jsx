@@ -69,61 +69,188 @@ const RegisterPage = () => {
     };
 
     return (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
-            <div className="card" style={{ width: '400px' }}>
-                <h1 style={{ textAlign: 'center' }}>Register</h1>
-                {error && <div style={{ color: 'red', marginBottom: '1rem' }}>{error}</div>}
+        <div style={{
+            minHeight: '80vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '2rem'
+        }}>
+            <div className="card" style={{
+                width: '100%',
+                maxWidth: '450px',
+                boxShadow: 'var(--shadow-lg)',
+                padding: '2.5rem',
+                backgroundColor: 'white'
+            }}>
+                <h1 style={{
+                    textAlign: 'center',
+                    fontSize: '1.875rem',
+                    fontWeight: '700',
+                    marginBottom: '2rem',
+                    color: 'var(--text-color)'
+                }}>
+                    Create Account
+                </h1>
+
+                {error && (
+                    <div style={{
+                        backgroundColor: '#fee2e2',
+                        color: 'var(--danger-color)',
+                        padding: '0.75rem',
+                        borderRadius: '0.375rem',
+                        marginBottom: '1.5rem',
+                        fontSize: '0.9rem',
+                        textAlign: 'center'
+                    }}>
+                        {error}
+                    </div>
+                )}
+
                 <form onSubmit={submitHandler}>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Name</label>
+                    <div style={{ marginBottom: '1.25rem' }}>
+                        <label style={{
+                            display: 'block',
+                            marginBottom: '0.5rem',
+                            fontSize: '0.925rem',
+                            fontWeight: '500',
+                            color: '#475569'
+                        }}>
+                            Full Name
+                        </label>
                         <input
                             type="text"
-                            placeholder="Enter name"
+                            placeholder="e.g. John Doe"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            style={{ width: '100%', padding: '0.5rem', borderRadius: '0.25rem', border: '1px solid #ddd' }}
+                            style={{
+                                width: '100%',
+                                padding: '0.75rem 1rem',
+                                borderRadius: '0.375rem',
+                                border: '1px solid #cbd5e1',
+                                fontSize: '1rem',
+                                color: 'var(--text-color)',
+                                outline: 'none',
+                                transition: 'border-color 0.2s',
+                            }}
                             required
                         />
                     </div>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Email Address</label>
+
+                    <div style={{ marginBottom: '1.25rem' }}>
+                        <label style={{
+                            display: 'block',
+                            marginBottom: '0.5rem',
+                            fontSize: '0.925rem',
+                            fontWeight: '500',
+                            color: '#475569'
+                        }}>
+                            Email Address
+                        </label>
                         <input
                             type="email"
-                            placeholder="Enter email"
+                            placeholder="name@company.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            style={{ width: '100%', padding: '0.5rem', borderRadius: '0.25rem', border: '1px solid #ddd' }}
+                            style={{
+                                width: '100%',
+                                padding: '0.75rem 1rem',
+                                borderRadius: '0.375rem',
+                                border: '1px solid #cbd5e1',
+                                fontSize: '1rem',
+                                color: 'var(--text-color)',
+                                outline: 'none'
+                            }}
                             required
                         />
                     </div>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Password</label>
+
+                    <div style={{ marginBottom: '1.25rem' }}>
+                        <label style={{
+                            display: 'block',
+                            marginBottom: '0.5rem',
+                            fontSize: '0.925rem',
+                            fontWeight: '500',
+                            color: '#475569'
+                        }}>
+                            Password
+                        </label>
                         <input
                             type="password"
-                            placeholder="Enter password"
+                            placeholder="••••••••"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            style={{ width: '100%', padding: '0.5rem', borderRadius: '0.25rem', border: '1px solid #ddd' }}
+                            style={{
+                                width: '100%',
+                                padding: '0.75rem 1rem',
+                                borderRadius: '0.375rem',
+                                border: '1px solid #cbd5e1',
+                                fontSize: '1rem',
+                                color: 'var(--text-color)',
+                                outline: 'none'
+                            }}
                             required
                         />
                     </div>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.5rem' }}>Confirm Password</label>
+
+                    <div style={{ marginBottom: '2rem' }}>
+                        <label style={{
+                            display: 'block',
+                            marginBottom: '0.5rem',
+                            fontSize: '0.925rem',
+                            fontWeight: '500',
+                            color: '#475569'
+                        }}>
+                            Confirm Password
+                        </label>
                         <input
                             type="password"
-                            placeholder="Confirm password"
+                            placeholder="••••••••"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            style={{ width: '100%', padding: '0.5rem', borderRadius: '0.25rem', border: '1px solid #ddd' }}
+                            style={{
+                                width: '100%',
+                                padding: '0.75rem 1rem',
+                                borderRadius: '0.375rem',
+                                border: '1px solid #cbd5e1',
+                                fontSize: '1rem',
+                                color: 'var(--text-color)',
+                                outline: 'none'
+                            }}
                             required
                         />
                     </div>
-                    <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                        Register
+
+                    <button
+                        type="submit"
+                        className="btn btn-primary"
+                        style={{
+                            width: '100%',
+                            padding: '0.75rem',
+                            fontSize: '1rem',
+                            fontWeight: '600',
+                            marginTop: '0.5rem'
+                        }}
+                    >
+                        Sign Up
                     </button>
                 </form>
-                <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-                    Have an Account? <Link to={redirect ? `/login?redirect=${redirect}` : '/login'}>Login</Link>
+
+                <div style={{
+                    marginTop: '2rem',
+                    paddingTop: '1.5rem',
+                    borderTop: '1px solid #f1f5f9',
+                    textAlign: 'center',
+                    fontSize: '0.95rem',
+                    color: '#64748b'
+                }}>
+                    Already have an account?{' '}
+                    <Link
+                        to={redirect ? `/login?redirect=${redirect}` : '/login'}
+                        style={{ fontWeight: '600', color: 'var(--primary-color)' }}
+                    >
+                        Login here
+                    </Link>
                 </div>
             </div>
         </div>

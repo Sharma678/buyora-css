@@ -1,20 +1,54 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils/formatters';
+import axios from 'axios';
 
 const CartPage = () => {
     const navigate = useNavigate();
     const [cartItems, setCartItems] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [userInfo] = useState(JSON.parse(localStorage.getItem('userInfo')));
+
+    const fetchCart = async () => {
+        if (userInfo) {
+            try {
+                const config = {
+                    headers: { Authorization: `Bearer ${userInfo.token}` }
+                };
+                const { data } = await axios.get('/api/cart', config);
+                setCartItems(data.items);
+                setLoading(false);
+            } catch (err) {
+                console.error(err);
+                setLoading(false);
+            }
+        } else {
+            const items = JSON.parse(localStorage.getItem('cartItems')) || [];
+            setCartItems(items);
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const items = JSON.parse(localStorage.getItem('cartItems')) || [];
-        setCartItems(items);
-    }, []);
+        fetchCart();
+    }, [userInfo]);
 
-    const removeFromCartHandler = (id) => {
-        const newItems = cartItems.filter(x => x.product !== id);
-        setCartItems(newItems);
-        localStorage.setItem('cartItems', JSON.stringify(newItems));
+    const removeFromCartHandler = async (id) => {
+        if (userInfo) {
+            try {
+                const config = {
+                    headers: { Authorization: `Bearer ${userInfo.token}` }
+                };
+                await axios.delete(`/api/cart/${id}`, config);
+                fetchCart();
+            } catch (err) {
+                alert(err.response?.data?.message || err.message);
+            }
+        } else {
+            const newItems = cartItems.filter(x => x.product !== id);
+            setCartItems(newItems);
+            localStorage.setItem('cartItems', JSON.stringify(newItems));
+        }
     };
 
     const checkoutHandler = () => {
@@ -26,21 +60,35 @@ const CartPage = () => {
         }
     };
 
-    const updateQty = (id, qty) => {
-        const item = cartItems.find(x => x.product === id);
-        if (item) {
-            const newItems = cartItems.map(x => x.product === id ? { ...x, qty: Number(qty) } : x);
-            setCartItems(newItems);
-            localStorage.setItem('cartItems', JSON.stringify(newItems));
+    const updateQty = async (id, qty) => {
+        if (userInfo) {
+            try {
+                const config = {
+                    headers: { Authorization: `Bearer ${userInfo.token}` }
+                };
+                await axios.put(`/api/cart/${id}`, { qty }, config);
+                fetchCart();
+            } catch (err) {
+                alert(err.response?.data?.message || err.message);
+            }
+        } else {
+            const item = cartItems.find(x => x.product === id);
+            if (item) {
+                const newItems = cartItems.map(x => x.product === id ? { ...x, qty: Number(qty) } : x);
+                setCartItems(newItems);
+                localStorage.setItem('cartItems', JSON.stringify(newItems));
+            }
         }
     };
+
+    if (loading) return <div>Loading Cart...</div>;
 
     return (
         <div className="container" style={{ padding: '2rem 0' }}>
             <h1>Shopping Cart</h1>
             {cartItems.length === 0 ? (
                 <div>
-                    Your cart is empty <Link to="/">Go Back</Link>
+                    Your cart is empty <Link to="/" className="btn btn-light">Continue Shopping</Link>
                 </div>
             ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: '3fr 1fr', gap: '2rem' }}>

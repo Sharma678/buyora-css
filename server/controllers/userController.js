@@ -95,4 +95,71 @@ const deleteAddress = asyncHandler(async (req, res) => {
     res.json({ message: 'Address removed' });
 });
 
-module.exports = { authUser, registerUser, getAddresses, addAddress, deleteAddress };
+// @desc    Update user profile
+// @route   PUT /api/users/profile
+// @access  Private
+const updateUserProfile = asyncHandler(async (req, res) => {
+    const userRef = db.collection('users').doc(req.user.uid);
+    const userDoc = await userRef.get();
+
+    if (userDoc.exists) {
+        const { name, phoneNumber, email } = req.body;
+        const updates = {};
+        if (name) updates.name = name;
+        if (phoneNumber) updates.phoneNumber = phoneNumber;
+        // Email is tricky with Firebase Auth separate from Firestore. 
+        // We update Firestore here. Client SDK handles Auth email update.
+        if (email) updates.email = email;
+
+        await userRef.update(updates);
+
+        const updatedDoc = await userRef.get();
+        res.json({
+            _id: updatedDoc.id,
+            ...updatedDoc.data(),
+            // Ensure token is passed back if context needs it, mostly client already has it
+        });
+    } else {
+        res.status(404);
+        throw new Error('User not found');
+    }
+});
+
+// @desc    Update shipping address
+// @route   PUT /api/users/profile/addresses/:id
+// @access  Private
+const updateAddress = asyncHandler(async (req, res) => {
+    const { isDefault, fullName, address, city, postalCode, country, phoneNumber } = req.body;
+    const addressRef = db.collection('users').doc(req.user.uid).collection('addresses').doc(req.params.id);
+
+    // If setting as default, unset others
+    if (isDefault) {
+        const snapshot = await db.collection('users').doc(req.user.uid).collection('addresses').get();
+        const batch = db.batch();
+        snapshot.docs.forEach(doc => {
+            if (doc.id !== req.params.id) {
+                batch.update(doc.ref, { isDefault: false });
+            }
+        });
+        // Set current as default + any other updates
+        const updates = { isDefault: true };
+        if (fullName) updates.fullName = fullName;
+        if (address) updates.address = address;
+        if (city) updates.city = city;
+        if (postalCode) updates.postalCode = postalCode;
+        if (country) updates.country = country;
+        if (phoneNumber) updates.phoneNumber = phoneNumber;
+
+        batch.update(addressRef, updates);
+        await batch.commit();
+    } else {
+        // Just update fields
+        await addressRef.update(req.body);
+    }
+
+    // Return updated
+    const updatedDoc = await addressRef.get();
+    res.json({ id: updatedDoc.id, ...updatedDoc.data() });
+});
+
+module.exports = { authUser, registerUser, getAddresses, addAddress, deleteAddress, updateUserProfile, updateAddress };

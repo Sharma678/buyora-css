@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
-import { auth } from '../firebase';
+import { auth, db } from '../firebase';
+import { collection, getDocs, doc } from 'firebase/firestore';
 import logo from "../assets/logo.png";
 import './Header.css';
 
@@ -64,6 +65,30 @@ const DashboardIcon = () => (
 export default function Header() {
     const navigate = useNavigate();
     const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [showLocationModal, setShowLocationModal] = useState(false);
+    const [addresses, setAddresses] = useState([]);
+    const [loadingAddresses, setLoadingAddresses] = useState(false);
+
+    const handleLocationClick = async () => {
+        setShowLocationModal(true);
+        if (userInfo) {
+            setLoadingAddresses(true);
+            try {
+                // Use UID if available, otherwise just handle empty
+                const uid = userInfo.uid || userInfo._id;
+                if (uid) {
+                    const addressesRef = collection(db, 'users', uid, 'addresses');
+                    const snapshot = await getDocs(addressesRef);
+                    const addressList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    setAddresses(addressList);
+                }
+            } catch (error) {
+                console.error("Error fetching addresses", error);
+            }
+            setLoadingAddresses(false);
+        }
+    };
 
     const logoutHandler = async () => {
         await signOut(auth);
@@ -88,7 +113,7 @@ export default function Header() {
                         <Link to="/" style={{ textDecoration: 'none' }}>
                             <Logo />
                         </Link>
-                        <div className="delivery-info">
+                        <div className="delivery-info" onClick={handleLocationClick} style={{ cursor: 'pointer' }}>
                             <LocationIcon />
                             <div>
                                 <div className="delivery-text">Deliver to</div>
@@ -154,15 +179,39 @@ export default function Header() {
 
                         {/* Profile / Auth */}
                         {userInfo ? (
-                            <button
-                                type="button"
-                                aria-label="Logout"
-                                className="header-action-btn"
-                                onClick={logoutHandler}
-                            >
-                                <ProfileIcon />
-                                <span className="action-label">Logout</span>
-                            </button>
+                            <div className="dropdown-container">
+                                <button
+                                    type="button"
+                                    aria-label="Profile"
+                                    className="header-action-btn"
+                                    onClick={() => setDropdownOpen(!dropdownOpen)}
+                                >
+                                    <ProfileIcon />
+                                    <span className="action-label">Profile</span>
+                                </button>
+                                {dropdownOpen && (
+                                    <div className="dropdown-menu show" onMouseLeave={() => setDropdownOpen(false)}>
+                                        <button
+                                            className="dropdown-item"
+                                            onClick={() => {
+                                                navigate('/profile');
+                                                setDropdownOpen(false);
+                                            }}
+                                        >
+                                            Profile
+                                        </button>
+                                        <button
+                                            className="dropdown-item"
+                                            onClick={() => {
+                                                logoutHandler();
+                                                setDropdownOpen(false);
+                                            }}
+                                        >
+                                            Logout
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
                         ) : (
                             <button
                                 type="button"
@@ -189,6 +238,53 @@ export default function Header() {
                     </div>
                 </nav>
             </div>
+
+            {showLocationModal && (
+                <div className="modal-overlay" onClick={() => setShowLocationModal(false)}>
+                    <div className="modal-content" onClick={e => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <span className="modal-title">Choose your location</span>
+                            <button className="close-btn" onClick={() => setShowLocationModal(false)}>&times;</button>
+                        </div>
+                        <div className="modal-body">
+                            {!userInfo ? (
+                                <>
+                                    <p className="modal-body-text">Select a delivery location to see product availability and delivery options</p>
+                                    <button className="signin-btn" onClick={() => { navigate('/login'); setShowLocationModal(false); }}>Sign in to see your addresses</button>
+                                    <div className="separator">or enter an Indian pincode</div>
+                                    <div className="pincode-input-group">
+                                        <input type="text" className="pincode-input" placeholder="Apply Pincode" />
+                                        <button className="apply-btn">Apply</button>
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    {loadingAddresses ? <p>Loading addresses...</p> : (
+                                        addresses.length > 0 ? (
+                                            <div className="address-list">
+                                                {addresses.map((addr, idx) => (
+                                                    <div key={idx} className="address-item" onClick={() => {
+                                                        // Selection logic here usually
+                                                        setShowLocationModal(false);
+                                                    }}>
+                                                        <strong>{addr.name || 'My Address'}</strong><br />
+                                                        {addr.address}, {addr.city} - {addr.postalCode}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div style={{ textAlign: 'center' }}>
+                                                <p style={{ marginBottom: '1rem' }}>No saved addresses found.</p>
+                                                <button className="apply-btn" onClick={() => { navigate('/profile'); setShowLocationModal(false); }}>Add Address</button>
+                                            </div>
+                                        )
+                                    )}
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </header>
     );
 }

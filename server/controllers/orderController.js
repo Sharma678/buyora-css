@@ -177,10 +177,21 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
     }
 });
 
+// @desc    Get logged in user orders
+// @route   GET /api/orders/myorders
+// @access  Private
+const getMyOrders = asyncHandler(async (req, res) => {
+    const ordersRef = db.collection('orders');
+    const snapshot = await ordersRef.where('user', '==', req.user.uid).get();
+    const orders = snapshot.docs.map(doc => ({ _id: doc.id, ...doc.data() }));
+    res.json(orders);
+});
+
 module.exports = {
     addOrderItems,
     getOrderById,
     updateOrderToPaid,
     getOrders,
     updateOrderStatus,
+    getMyOrders,
 };
