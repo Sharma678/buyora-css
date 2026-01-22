@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { formatPrice } from '../utils/formatters';
+import './HomePage.css';
 
 const HomePage = () => {
     const [sections, setSections] = useState([]);
@@ -30,8 +31,8 @@ const HomePage = () => {
         fetchData();
     }, []);
 
-    if (loading) return <div className="container" style={{ padding: '2rem' }}>Loading...</div>;
-    if (error) return <div className="container" style={{ padding: '2rem', color: 'red' }}>Error: {error}</div>;
+    if (loading) return <div className="home-loading">Loading amazing products...</div>;
+    if (error) return <div className="home-error">Error: {error}</div>;
 
     const renderSection = (section) => {
         switch (section.type) {
@@ -39,31 +40,44 @@ const HomePage = () => {
                 // Simplified slider - just first image or simple layout
                 const slides = section.content.slides || [];
                 if (slides.length === 0) return null;
+                const heroSlide = slides[0];
                 return (
-                    <div key={section._id} style={{ marginBottom: '2rem', height: '400px', backgroundColor: '#e2e8f0', position: 'relative', overflow: 'hidden', borderRadius: '0.5rem' }}>
-                        {/* Just show first for MVP */}
-                        <img src={slides[0]?.image} alt={slides[0]?.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        <div style={{ position: 'absolute', bottom: '2rem', left: '2rem', color: 'white', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>
-                            <h1>{slides[0]?.title}</h1>
-                            <Link to={slides[0]?.link || '/'} className="btn btn-primary">{slides[0]?.buttonText || 'Shop Now'}</Link>
+                    <div key={section._id} className="hero-wrapper">
+                        <img
+                            src={heroSlide?.image}
+                            alt={heroSlide?.title}
+                            className="hero-img"
+                        />
+                        <div className="hero-content">
+                            <h1 className="hero-title">{heroSlide?.title}</h1>
+                            <Link to={heroSlide?.link || '/'} className="hero-btn">
+                                {heroSlide?.buttonText || 'Shop Now'}
+                            </Link>
                         </div>
                     </div>
                 );
             case 'product_grid':
-                // Filter products? For now just show latest
                 return (
-                    <div key={section._id} style={{ marginBottom: '2rem' }}>
-                        <h2>{section.title}</h2>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '2rem' }}>
+                    <div key={section._id} className="product-grid-container">
+                        <div className="section-header">
+                            <h2 className="section-title">{section.title}</h2>
+                        </div>
+                        <div className="product-grid">
                             {products.slice(0, section.content.limit || 8).map((product) => (
-                                <div key={product._id} className="card">
-                                    <div style={{ height: '200px', backgroundColor: '#f1f5f9', marginBottom: '1rem', borderRadius: '0.25rem', overflow: 'hidden' }}>
-                                        <img src={product.image} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                <div key={product._id} className="product-card">
+                                    <div className="product-img-wrapper">
+                                        <img
+                                            src={product.image}
+                                            alt={product.name}
+                                            className="product-img"
+                                        />
                                     </div>
-                                    <Link to={`/product/${product._id}`}>
-                                        <h3>{product.name}</h3>
-                                    </Link>
-                                    <p style={{ fontWeight: 'bold', fontSize: '1.25rem' }}>{formatPrice(product.price)}</p>
+                                    <div className="product-details">
+                                        <Link to={`/product/${product._id}`} className="product-title-link">
+                                            <h3 className="product-title">{product.name}</h3>
+                                        </Link>
+                                        <p className="product-price">{formatPrice(product.price)}</p>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -71,9 +85,9 @@ const HomePage = () => {
                 );
             case 'feature_block':
                 return (
-                    <div key={section._id} style={{ marginBottom: '2rem', padding: '2rem', backgroundColor: '#f8fafc', borderRadius: '0.5rem', textAlign: 'center' }}>
-                        <h2>{section.title}</h2>
-                        <p>{section.content.text}</p>
+                    <div key={section._id} className="feature-block">
+                        <h2 className="feature-title">{section.title}</h2>
+                        <p className="feature-text">{section.content.text}</p>
                     </div>
                 );
             default:
@@ -82,23 +96,31 @@ const HomePage = () => {
     };
 
     return (
-        <div className="container" style={{ padding: '2rem 0' }}>
+        <div className="home-container">
             {sections.length > 0 ? (
                 sections.map(section => renderSection(section))
             ) : (
                 // Fallback if no sections
-                <div>
-                    <h1>Latest Products</h1>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '2rem' }}>
+                <div className="product-grid-container">
+                    <div className="section-header">
+                        <h1 className="section-title">Latest Products</h1>
+                    </div>
+                    <div className="product-grid">
                         {products.map((product) => (
-                            <div key={product._id} className="card">
-                                <div style={{ height: '200px', backgroundColor: '#f1f5f9', marginBottom: '1rem', borderRadius: '0.25rem', overflow: 'hidden' }}>
-                                    <img src={product.image} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            <div key={product._id} className="product-card">
+                                <div className="product-img-wrapper">
+                                    <img
+                                        src={product.image}
+                                        alt={product.name}
+                                        className="product-img"
+                                    />
                                 </div>
-                                <Link to={`/product/${product._id}`}>
-                                    <h3>{product.name}</h3>
-                                </Link>
-                                <p style={{ fontWeight: 'bold', fontSize: '1.25rem' }}>{formatPrice(product.price)}</p>
+                                <div className="product-details">
+                                    <Link to={`/product/${product._id}`} className="product-title-link">
+                                        <h3 className="product-title">{product.name}</h3>
+                                    </Link>
+                                    <p className="product-price">{formatPrice(product.price)}</p>
+                                </div>
                             </div>
                         ))}
                     </div>

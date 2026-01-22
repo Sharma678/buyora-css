@@ -1,8 +1,67 @@
+import React from "react";
 import { Link, useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 import { auth } from '../firebase';
+import logo from "../assets/logo.png";
+import './Header.css';
 
-const Header = () => {
+const Logo = () => (
+    <div className="header-logo">
+        <img
+            src={logo}
+            alt="Buyora Logo"
+            className="logo-img"
+        />
+        <span className="logo-text">Buyora</span>
+    </div>
+);
+
+const LocationIcon = () => (
+    <svg className="w-5 h-5 text-gray-500" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ width: '1.25rem', height: '1.25rem', color: '#6b7280' }}>
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="currentColor" />
+        <circle cx="12" cy="9" r="2.5" fill="white" />
+    </svg>
+);
+
+const CartIcon = () => (
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ width: '1.5rem', height: '1.5rem' }}
+    >
+        <path
+            d="M6.29977 5H21L19 12H7.37671M20 16H8L6 3H3M9 20C9 20.5523 8.55228 21 8 21C7.44772 21 7 20.5523 7 20C7 19.4477 7.44772 19 8 19C8.55228 19 9 19.4477 9 20ZM20 20C20 20.5523 19.5523 21 19 21C18.4477 21 18 20.5523 18 20C18 19.4477 18.4477 19 19 19C19.5523 19 20 19.4477 20 20Z"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
+    </svg>
+);
+
+const OrdersIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ width: '1.5rem', height: '1.5rem' }}>
+        <path d="M3 5h14l4 4v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M7 9h6M7 13h6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+);
+
+const ProfileIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" style={{ width: '1.5rem', height: '1.5rem' }}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><circle cx="12" cy="7" r="4" stroke="currentColor" strokeWidth="1.5" /></svg>
+);
+
+const DashboardIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: '1.5rem', height: '1.5rem' }}>
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+    </svg>
+);
+
+
+export default function Header() {
     const navigate = useNavigate();
     const userInfo = JSON.parse(localStorage.getItem('userInfo'));
 
@@ -12,47 +71,125 @@ const Header = () => {
         navigate('/login');
     };
 
+    const handleSearch = (e) => {
+        e.preventDefault();
+        const query = e.target.search.value;
+        if (query.trim()) {
+            navigate(`/search?q=${query}`);
+        }
+    };
+
     return (
-        <header style={{ backgroundColor: 'white', borderBottom: '1px solid var(--border-color)', padding: '1rem 0' }}>
-            <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Link to="/" style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--text-color)' }}>
-                    Buyora
-                </Link>
-                <nav style={{ display: 'flex', alignItems: 'center' }}>
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            const query = e.target.search.value;
-                            if (query.trim()) {
-                                navigate(`/search?q=${query}`);
-                            }
-                        }}
-                        style={{ display: 'flex' }}
-                    >
-                        <input
-                            name="search"
-                            type="text"
-                            placeholder="Search Products..."
-                            style={{ padding: '0.25rem 0.5rem', borderRadius: '0.25rem 0 0 0.25rem', border: '1px solid #ddd', borderRight: 'none' }}
-                        />
-                        <button type="submit" className="btn btn-primary" style={{ padding: '0.25rem 0.5rem', borderRadius: '0 0.25rem 0.25rem 0' }}>Search</button>
-                    </form>
-                    <Link to="/cart" style={{ margin: '0 1rem', color: 'var(--secondary-color)' }}>Cart</Link>
-                    {userInfo ? (
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <span style={{ margin: '0 1rem', fontWeight: 'bold' }}>{userInfo.name}</span>
-                            <button onClick={logoutHandler} className="btn" style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }}>Logout</button>
+        <header className="header-root">
+            <div className="header-container">
+                <nav className="header-nav">
+                    {/* Left: Logo + Delivery */}
+                    <div className="header-left">
+                        <Link to="/" style={{ textDecoration: 'none' }}>
+                            <Logo />
+                        </Link>
+                        <div className="delivery-info">
+                            <LocationIcon />
+                            <div>
+                                <div className="delivery-text">Deliver to</div>
+                                <div className="delivery-location">New York, NY</div>
+                            </div>
                         </div>
-                    ) : (
-                        <Link to="/login" style={{ margin: '0 1rem', color: 'var(--secondary-color)' }}>Sign In</Link>
-                    )}
-                    {userInfo && userInfo.isAdmin && (
-                        <Link to="/admin/dashboard" style={{ margin: '0 1rem', color: 'var(--primary-color)', fontWeight: 'bold' }}>Dashboard</Link>
-                    )}
+                    </div>
+
+                    {/* Center: Search */}
+                    <div className="header-search-container">
+                        <div className="search-wrapper">
+                            <form onSubmit={handleSearch} className="relative">
+                                <div className="search-box-relative">
+                                    {/* Camera button (decorative) */}
+                                    <button
+                                        type="button"
+                                        aria-label="Search by image"
+                                        className="search-img-btn"
+                                    >
+                                        <svg style={{ width: '1.25rem', height: '1.25rem' }} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                            <path d="M4 7h3l2-2h6l2 2h3v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                                            <path d="M10 11a2 2 0 1 0 4 0 2 2 0 0 0-4 0z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
+                                    </button>
+
+                                    <input
+                                        id="search"
+                                        name="search"
+                                        type="search"
+                                        placeholder="Search for products, brands, or styles"
+                                        className="search-input"
+                                        aria-label="Search products, brands, or styles"
+                                    />
+                                    <div className="search-icon-right">
+                                        <svg style={{ width: '1.25rem', height: '1.25rem' }} viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><circle cx="11" cy="11" r="6" stroke="currentColor" strokeWidth="1.5" /></svg>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    {/* Right: icons with labels */}
+                    <div className="header-actions">
+                        <button
+                            type="button"
+                            className="header-action-btn"
+                            onClick={() => navigate('/cart')}
+                            aria-label="View cart"
+                        >
+                            <CartIcon />
+                            <span className="action-label">Cart</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            className="header-action-btn show-sm-flex"
+                            onClick={() => navigate('/orders')}
+                            aria-label="View orders"
+                        >
+                            <OrdersIcon />
+                            <span className="action-label">Orders</span>
+                        </button>
+
+                        {/* Profile / Auth */}
+                        {userInfo ? (
+                            <button
+                                type="button"
+                                aria-label="Logout"
+                                className="header-action-btn"
+                                onClick={logoutHandler}
+                            >
+                                <ProfileIcon />
+                                <span className="action-label">Logout</span>
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                aria-label="Sign In"
+                                className="header-action-btn"
+                                onClick={() => navigate('/login')}
+                            >
+                                <ProfileIcon />
+                                <span className="action-label">Sign In</span>
+                            </button>
+                        )}
+
+                        {userInfo && userInfo.isAdmin && (
+                            <button
+                                type="button"
+                                className="header-action-btn"
+                                onClick={() => navigate('/admin/dashboard')}
+                            >
+                                <DashboardIcon />
+                                <span className="action-label">Admin</span>
+                            </button>
+                        )}
+
+                    </div>
                 </nav>
             </div>
         </header>
     );
-};
+}
 
-export default Header;

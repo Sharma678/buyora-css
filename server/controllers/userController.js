@@ -6,16 +6,6 @@ const { db, auth } = require('../config/firebase');
 // @access  Public
 const authUser = asyncHandler(async (req, res) => {
     // In Firebase, Client SDK handles login and gets ID token.
-    // This endpoint might be used to sync/create a custom user doc in Firestore if needed,
-    // OR we can just rely on middleware verification for other routes.
-    // But existing frontend expects a response with 'token' and user info.
-    // We should probably rely on Frontend sending the token it got from Firebase.
-    // IF we want to keep the "login" form native to our site but backend-powered?
-    // Start with Client SDK login.
-    // So this endpoint is likely NOT USED by the new React Login Flow directly,
-    // UNLESS we want to return the "User Profile" from Firestore given a valid token.
-
-    // For now, return error telling client to use SDK? Or just be a stub?
     res.status(400).json({ message: 'Use Firebase Client SDK for login' });
 });
 
@@ -23,8 +13,6 @@ const authUser = asyncHandler(async (req, res) => {
 // @route   POST /api/users
 // @access  Public
 const registerUser = asyncHandler(async (req, res) => {
-    // Frontend creates user in Firebase Auth.
-    // Then calls this to create User Doc in Firestore.
     const { name, email, uid } = req.body; // Expect UID from client
 
     if (!uid) {
@@ -44,7 +32,8 @@ const registerUser = asyncHandler(async (req, res) => {
         name,
         email,
         isAdmin: false, // Default
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        addresses: [] // Initialize empty address array (or use subcollection)
     };
 
     await userRef.set(userData);
@@ -56,4 +45,54 @@ const registerUser = asyncHandler(async (req, res) => {
     });
 });
 
-module.exports = { authUser, registerUser };
+// @desc    Get user shipping addresses
+// @route   GET /api/users/profile/addresses
+// @access  Private
+const getAddresses = asyncHandler(async (req, res) => {
+    const snapshot = await db.collection('users').doc(req.user.uid).collection('addresses').get();
+    const addresses = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    res.json(addresses);
+});
+
+// @desc    Add a new shipping address
+// @route   POST /api/users/profile/addresses
+// @access  Private
+const addAddress = asyncHandler(async (req, res) => {
+    const { fullName, phoneNumber, address, city, postalCode, country, isDefault } = req.body;
+
+    const newAddress = {
+        fullName,
+        phoneNumber,
+        address,
+        city,
+        postalCode,
+        country,
+        isDefault: isDefault || false,
+        createdAt: new Date().toISOString()
+    };
+
+    // If setting as default, unset others?
+    // For simplicity: Add it, user can simplify logic on frontend or here
+    // If logic needed:
+    if (isDefault) {
+        const snapshot = await db.collection('users').doc(req.user.uid).collection('addresses').get();
+        const batch = db.batch();
+        snapshot.docs.forEach(doc => {
+            batch.update(doc.ref, { isDefault: false });
+        });
+        await batch.commit();
+    }
+
+    const docRef = await db.collection('users').doc(req.user.uid).collection('addresses').add(newAddress);
+    res.status(201).json({ id: docRef.id, ...newAddress });
+});
+
+// @desc    Delete shipping address
+// @route   DELETE /api/users/profile/addresses/:id
+// @access  Private
+const deleteAddress = asyncHandler(async (req, res) => {
+    await db.collection('users').doc(req.user.uid).collection('addresses').doc(req.params.id).delete();
+    res.json({ message: 'Address removed' });
+});
+
+module.exports = { authUser, registerUser, getAddresses, addAddress, deleteAddress };
