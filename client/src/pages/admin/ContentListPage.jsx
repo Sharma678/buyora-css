@@ -8,7 +8,7 @@ const ContentListPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    const [userInfo] = useState(JSON.parse(localStorage.getItem('userInfo')));
 
     const fetchSections = async () => {
         try {

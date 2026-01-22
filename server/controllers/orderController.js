@@ -47,8 +47,8 @@ const addOrderItems = asyncHandler(async (req, res) => {
             t.update(productRef, { countInStock: product.countInStock - item.qty });
         }
 
-        const shippingPrice = calculatedItemsPrice > 100 ? 0 : 10;
-        const taxPrice = Number((0.15 * calculatedItemsPrice).toFixed(2));
+        const shippingPrice = calculatedItemsPrice > 500 ? 0 : 50;
+        const taxPrice = Number((0.18 * calculatedItemsPrice).toFixed(2));
         const totalPrice = calculatedItemsPrice + shippingPrice + taxPrice;
 
         const orderData = {

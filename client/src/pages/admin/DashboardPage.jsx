@@ -10,7 +10,7 @@ const DashboardPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    const [userInfo] = useState(JSON.parse(localStorage.getItem('userInfo')));
 
     useEffect(() => {
         if (!userInfo || !userInfo.isAdmin) {

@@ -1,0 +1,14 @@
+{
+  "name": "ecommerce-full-stack",
+  "version": "1.0.0",
+  "description": "Full stack e-commerce application",
+  "scripts": {
+    "install-all": "npm install && npm --prefix client install && npm --prefix server install",
+    "build": "npm --prefix client run build",
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "start": "npm --prefix server start"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

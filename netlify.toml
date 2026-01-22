@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  functions = "functions"
+  publish = "client/dist"
+
+[dev]
+  directory = "client"
+  port = 5173
+  command = "npm run dev"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/server/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

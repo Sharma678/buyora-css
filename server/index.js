@@ -3,17 +3,13 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
-// const connectDB = require('./config/db'); // Removed Mongo
 // Firebase init is handled in config/firebase.js and lazily imported or used in controllers.
-// We can just verify it inited.
 require('./config/firebase');
 
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const userRoutes = require('./routes/userRoutes');
 
 dotenv.config();
-
-// connectDB(); // Removed
 
 const app = express();
 
@@ -34,7 +30,6 @@ app.use('/api/upload', require('./routes/uploadRoutes'));
 app.use('/api/content', require('./routes/contentRoutes'));
 
 const path = require('path');
-// app.use('/uploads', express.static(path.join(__dirname, '/uploads'))); // Removed local uploads static serve
 
 app.use(notFound);
 app.use(errorHandler);

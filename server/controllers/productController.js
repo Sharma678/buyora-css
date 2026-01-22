@@ -21,6 +21,9 @@ const getProducts = asyncHandler(async (req, res) => {
     const snapshot = await query.get();
     let products = snapshotToArray(snapshot);
 
+    // Filter active only for public view
+    products = products.filter(p => p.isActive !== false);
+
     if (req.query.keyword) {
         const keyword = req.query.keyword.toLowerCase();
         products = products.filter(p =>
@@ -52,6 +55,22 @@ const getProducts = asyncHandler(async (req, res) => {
     res.json({ products: paginatedProducts, page, pages: Math.ceil(count / pageSize) });
 });
 
+// @desc    Fetch all products (Admin)
+// @route   GET /api/products/all
+// @access  Private/Admin
+const getAdminProducts = asyncHandler(async (req, res) => {
+    const query = db.collection('products');
+    const snapshot = await query.get();
+    let products = snapshotToArray(snapshot);
+
+    // No filtering for isActive
+
+    // Keep sort logic if needed
+    products.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    res.json({ products });
+});
+
 // @desc    Fetch single product
 // @route   GET /api/products/:id
 // @access  Public
@@ -60,6 +79,16 @@ const getProductById = asyncHandler(async (req, res) => {
 
     if (doc.exists) {
         const data = doc.data();
+
+        // If inactive, return 404 unless admin tries to view it via some admin API?
+        // But this is public API.
+        // We can check if req.user is admin, but public route usually doesn't have req.user populated if middleware not used.
+        // For now, strict: if inactive, it is 404.
+        if (data.isActive === false) {
+            res.status(404);
+            throw new Error('Product not found');
+        }
+
         let categoryData = data.category;
         if (typeof data.category === 'string') {
             const catDoc = await db.collection('categories').doc(data.category).get();
@@ -183,10 +212,29 @@ const createProductsBulk = asyncHandler(async (req, res) => {
     res.status(201).json(results);
 });
 
+// @desc    Delete a product
+// @route   DELETE /api/products/:id
+// @access  Private/Admin
+const deleteProduct = asyncHandler(async (req, res) => {
+    const productRef = db.collection('products').doc(req.params.id);
+    const doc = await productRef.get();
+
+    if (doc.exists) {
+        await productRef.delete();
+        await logActivity(req.user.uid, 'DELETE_PRODUCT', { productId: req.params.id, name: doc.data().name });
+        res.json({ message: 'Product removed' });
+    } else {
+        res.status(404);
+        throw new Error('Product not found');
+    }
+});
+
 module.exports = {
     getProducts,
     getProductById,
     createProduct,
     updateProduct,
-    createProductsBulk
+    createProductsBulk,
+    deleteProduct,
+    getAdminProducts
 };

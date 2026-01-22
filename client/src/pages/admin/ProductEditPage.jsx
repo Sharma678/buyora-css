@@ -20,7 +20,7 @@ const ProductEditPage = () => {
     const [error, setError] = useState(null);
     const [uploading, setUploading] = useState(false);
 
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    const [userInfo] = useState(JSON.parse(localStorage.getItem('userInfo')));
 
     useEffect(() => {
         const fetchData = async () => {

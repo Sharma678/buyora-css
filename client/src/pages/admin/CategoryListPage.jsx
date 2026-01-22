@@ -8,7 +8,7 @@ const CategoryListPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    const [userInfo] = useState(JSON.parse(localStorage.getItem('userInfo')));
 
     const fetchCategories = async () => {
         try {
@@ -47,6 +47,22 @@ const CategoryListPage = () => {
         }
     };
 
+    const deleteHandler = async (id) => {
+        if (window.confirm('Are you sure you want to delete this category?')) {
+            try {
+                const config = {
+                    headers: {
+                        Authorization: `Bearer ${userInfo.token}`,
+                    },
+                };
+                await axios.delete(`/api/categories/${id}`, config);
+                fetchCategories();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+    };
+
     return (
         <div className="container" style={{ padding: '2rem 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -76,6 +92,9 @@ const CategoryListPage = () => {
                                     <Link to={`/admin/category/${category._id}/edit`} className="btn" style={{ marginRight: '0.5rem', backgroundColor: '#e2e8f0' }}>
                                         Edit
                                     </Link>
+                                    <button className="btn" style={{ backgroundColor: '#ef4444', color: 'white' }} onClick={() => deleteHandler(category._id)}>
+                                        <i className="fas fa-trash"></i>
+                                    </button>
                                 </td>
                             </tr>
                         ))}

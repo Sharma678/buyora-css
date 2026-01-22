@@ -9,12 +9,14 @@ const ProductListPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    const [userInfo] = useState(JSON.parse(localStorage.getItem('userInfo')));
 
     const fetchProducts = async () => {
         try {
-            // Need all products, assuming pagination default is enough or use large page size
-            const { data } = await axios.get('/api/products?pageSize=100');
+            // Need all products, including inactive
+            const { data } = await axios.get('/api/products/all', {
+                headers: { Authorization: `Bearer ${userInfo.token}` }
+            });
             setProducts(data.products);
             setLoading(false);
         } catch (err) {
@@ -46,14 +48,8 @@ const ProductListPage = () => {
         }
     };
 
-    const deleteHandler = async (id) => {
-        // Soft delete or disable as per plan? Plan says "Add, edit, disable products".
-        // My backend doesn't have delete route, only update using isActive? 
-        // Wait, my `productRoutes` didn't have delete. I should check `productController`.
-        // I implemented `updateProduct`. No `deleteProduct`.
-        // So I should implement "Disable" which is update `isActive` to false.
-
-        if (window.confirm('Are you sure you want to disable this product?')) {
+    const toggleActiveHandler = async (id) => {
+        if (window.confirm('Are you sure you want to change the status of this product?')) {
             try {
                 const config = {
                     headers: {
@@ -63,6 +59,22 @@ const ProductListPage = () => {
                 };
                 const product = products.find(p => p._id === id);
                 await axios.put(`/api/products/${id}`, { isActive: !product.isActive }, config);
+                fetchProducts();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+    };
+
+    const deleteHandler = async (id) => {
+        if (window.confirm('Are you sure you want to DELETE this product? This action cannot be undone.')) {
+            try {
+                const config = {
+                    headers: {
+                        Authorization: `Bearer ${userInfo.token}`
+                    }
+                };
+                await axios.delete(`/api/products/${id}`, config);
                 fetchProducts();
             } catch (err) {
                 alert(err.message);
@@ -111,8 +123,11 @@ const ProductListPage = () => {
                                 <Link to={`/admin/product/${product._id}/edit`} className="btn" style={{ marginRight: '0.5rem', backgroundColor: '#e2e8f0' }}>
                                     Edit
                                 </Link>
-                                <button className="btn" style={{ backgroundColor: product.isActive ? '#ef4444' : '#10b981', color: 'white' }} onClick={() => deleteHandler(product._id)}>
+                                <button className="btn" style={{ marginRight: '0.5rem', backgroundColor: product.isActive ? '#fbbf24' : '#10b981', color: 'black' }} onClick={() => toggleActiveHandler(product._id)}>
                                     {product.isActive ? 'Disable' : 'Enable'}
+                                </button>
+                                <button className="btn" style={{ backgroundColor: '#ef4444', color: 'white' }} onClick={() => deleteHandler(product._id)}>
+                                    <i className="fas fa-trash"></i>
                                 </button>
                             </td>
                         </tr>
