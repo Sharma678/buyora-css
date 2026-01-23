@@ -51,12 +51,7 @@ const DashboardPage = () => {
         <div className="container" style={{ padding: '2rem 0' }}>
             <h1>Dashboard</h1>
 
-            <div style={{ marginBottom: '2rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                <Link to="/admin/products" className="btn btn-primary">Manage Products</Link>
-                <Link to="/admin/orders" className="btn btn-primary">Manage Orders</Link>
-                <Link to="/admin/categories" className="btn btn-primary">Manage Categories</Link>
-                <Link to="/admin/content" className="btn btn-primary">Manage Content</Link>
-            </div>
+
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem', marginBottom: '2rem' }}>
                 <Link to="/admin/orders" className="card" style={{ textAlign: 'center', textDecoration: 'none', color: 'inherit' }}>

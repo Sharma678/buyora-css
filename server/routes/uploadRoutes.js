@@ -11,47 +11,52 @@ const upload = multer({
     limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
 });
 
-router.post('/', protect, admin, upload.single('image'), async (req, res) => {
-    if (!req.file) {
-        return res.status(400).send('No file uploaded');
+router.post('/', protect, admin, upload.array('images'), async (req, res) => {
+    console.log('Upload Request Received');
+    if (!req.files || req.files.length === 0) {
+        console.log('No files in request');
+        return res.status(400).send('No files uploaded');
     }
 
     const bucket = storage.bucket();
-    // If we didn't specify bucket in init, it uses default. 
-    // If using service account without bucket, we need to pass bucket name or configure it in init.
-    // For now assuming init default or configured.
+    if (!bucket.name) {
+        return res.status(500).send({ message: 'Server storage configuration error' });
+    }
 
-    const blob = bucket.file(`images/${Date.now()}-${req.file.originalname}`);
-    const blobStream = blob.createWriteStream({
-        resumable: false,
-        contentType: req.file.mimetype,
-    });
+    try {
+        const uploadPromises = req.files.map(file => {
+            return new Promise((resolve, reject) => {
+                const blob = bucket.file(`images/${Date.now()}-${file.originalname}`);
+                const blobStream = blob.createWriteStream({
+                    resumable: false,
+                    contentType: file.mimetype,
+                });
 
-    blobStream.on('error', (err) => {
-        res.status(500).send({ message: err.message });
-    });
+                blobStream.on('error', (err) => reject(err));
 
-    blobStream.on('finish', async () => {
-        // Make public (requires bucket permission)
-        // Or get signed URL.
-        // For simplicity in this demo, let's try getSignedUrl or assume public access.
-        // Usually: "await blob.makePublic();"
+                blobStream.on('finish', async () => {
+                    try {
+                        const [url] = await blob.getSignedUrl({
+                            action: 'read',
+                            expires: '03-09-2491'
+                        });
+                        resolve(url);
+                    } catch (e) {
+                        reject(e);
+                    }
+                });
 
-        try {
-            // For production, making public is common for assets.
-            // We can also use getSignedUrl
-            const [url] = await blob.getSignedUrl({
-                action: 'read',
-                expires: '03-09-2491'
+                blobStream.end(file.buffer);
             });
-            // Or construct public URL if object is public: https://storage.googleapis.com/${bucket.name}/${blob.name}
-            res.send(url);
-        } catch (e) {
-            res.status(500).send({ message: 'Error getting public URL' });
-        }
-    });
+        });
 
-    blobStream.end(req.file.buffer);
+        const urls = await Promise.all(uploadPromises);
+        console.log('Files uploaded successfully:', urls);
+        res.send(urls); // Returns array of URLs
+    } catch (error) {
+        console.error('Upload error:', error);
+        res.status(500).send({ message: 'Upload failed: ' + error.message });
+    }
 });
 
 module.exports = router;

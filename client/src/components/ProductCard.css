@@ -1,0 +1,187 @@
+/* ProductCard.css */
+
+.product-card {
+    background-color: white;
+    border-radius: 1.5rem;
+    padding: 1rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    border: 1px solid #f1f5f9;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Image Area */
+.card-image-container {
+    background-color: #f3f4f6;
+    /* Gray-100 placeholder-like bg */
+    border-radius: 1rem;
+    position: relative;
+    padding-bottom: 75%;
+    /* Aspect ratio 4:3 or similar */
+    overflow: hidden;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    /* Contain to show full shoe/product */
+    transition: transform 0.5s ease;
+    padding: 1rem;
+}
+
+.product-card:hover .card-img {
+    transform: scale(1.05);
+}
+
+/* Badges */
+.card-badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 0.35rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #334155;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    z-index: 2;
+}
+
+.wishlist-btn {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    color: #cbd5e1;
+    /* Default gray heart */
+    transition: all 0.2s;
+    z-index: 2;
+}
+
+.wishlist-btn:hover {
+    transform: scale(1.1);
+    color: #ef4444;
+}
+
+.wishlist-btn.active {
+    color: #ef4444;
+}
+
+/* Dots */
+.card-dots {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 0.35rem;
+    z-index: 2;
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #cbd5e1;
+    transition: all 0.2s;
+}
+
+.dot.active {
+    background-color: #10b981;
+    /* Green active dot like reference */
+    transform: scale(1.2);
+}
+
+/* Content */
+.card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-brand {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #10b981;
+    /* Green/Teal brand color */
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 0.5rem 0;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-decoration: none;
+}
+
+.card-title:hover {
+    color: #10b981;
+}
+
+.card-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 1rem;
+}
+
+/* Action Button */
+.btn-buy-now {
+    width: 100%;
+    background-color: #1e293b;
+    /* Dark Slate / Blackish */
+    color: white;
+    border: none;
+    padding: 0.75rem;
+    border-radius: 9999px;
+    /* Pill shape */
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    margin-top: auto;
+}
+
+.btn-buy-now:hover {
+    background-color: #0f172a;
+    transform: translateY(-1px);
+}
+
+.btn-buy-now:active {
+    transform: translateY(0);
+}

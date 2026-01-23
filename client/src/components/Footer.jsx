@@ -11,7 +11,7 @@ const Footer = () => {
                 <div className="footer-column">
                     <h3 className="footer-title">Account</h3>
                     <Link to="/profile" className="footer-link">My Account</Link>
-                    <Link to="/profile?tab=wishlist" className="footer-link">My Wishlist</Link>
+                    <Link to="/wishlist" className="footer-link">My Wishlist</Link>
                     <Link to="/profile?tab=orders" className="footer-link">Track My Order</Link>
                     <Link to="/cart" className="footer-link">My Cart</Link>
                 </div>

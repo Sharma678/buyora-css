@@ -22,14 +22,30 @@ const getSections = asyncHandler(async (req, res) => {
     res.json(sections);
 });
 
-// @desc    Get all sections (Admin)
+// @desc    Get all sections (Admin) - Landing Page Only
 // @route   GET /api/content/admin/sections
 // @access  Private/Admin
 const getAdminSections = asyncHandler(async (req, res) => {
     const snapshot = await db.collection('content').orderBy('order', 'asc').get();
     const sections = [];
-    snapshot.forEach(doc => sections.push({ _id: doc.id, ...doc.data() }));
+    snapshot.forEach(doc => {
+        const data = doc.data();
+        if (data.type !== 'page') {
+            sections.push({ _id: doc.id, ...data });
+        }
+    });
     res.json(sections);
+});
+
+// @desc    Get all active pages (Admin) - Policies etc.
+// @route   GET /api/content/admin/pages
+// @access  Private/Admin
+const getAdminPages = asyncHandler(async (req, res) => {
+    // Note: 'page' type documents might not have 'order' field, or we don't care about order distinct from slug
+    const snapshot = await db.collection('content').where('type', '==', 'page').get();
+    const pages = [];
+    snapshot.forEach(doc => pages.push({ _id: doc.id, ...doc.data() }));
+    res.json(pages);
 });
 
 // @desc    Get content by slug
@@ -110,11 +126,54 @@ const deleteSection = asyncHandler(async (req, res) => {
     }
 });
 
+// @desc    Upsert a page content by slug
+// @route   POST /api/content/page
+// @access  Private/Admin
+const upsertPage = asyncHandler(async (req, res) => {
+    const { slug, title, content, isActive, type } = req.body;
+
+    if (!slug) {
+        res.status(400);
+        throw new Error('Slug is required');
+    }
+
+    const snapshot = await db.collection('content').where('slug', '==', slug).limit(1).get();
+
+    if (!snapshot.empty) {
+        // Update
+        const docId = snapshot.docs[0].id;
+        const updates = {
+            title,
+            content,
+            isActive: isActive !== undefined ? isActive : true,
+            type: type || 'page',
+            updatedAt: new Date().toISOString()
+        };
+        await db.collection('content').doc(docId).update(updates);
+        res.json({ _id: docId, ...snapshot.docs[0].data(), ...updates });
+    } else {
+        // Create
+        const newPage = {
+            slug,
+            title,
+            content,
+            isActive: true,
+            type: type || 'page',
+            order: 0,
+            createdAt: new Date().toISOString()
+        };
+        const resRef = await db.collection('content').add(newPage);
+        res.status(201).json({ _id: resRef.id, ...newPage });
+    }
+});
+
 module.exports = {
     getSections,
     getAdminSections,
     createSection,
     updateSection,
     deleteSection,
-    getContentBySlug
+    getContentBySlug,
+    getAdminPages,
+    upsertPage
 };

@@ -1,10 +1,32 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { signOut } from 'firebase/auth';
 import { auth, db } from '../firebase';
-import { collection, getDocs, doc } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import logo from "../assets/logo.png";
 import './Header.css';
+
+// Icons import section simplified
+
+// ... (Other icons: LocationIcon, CartIcon, WishlistIcon, ProfileIcon, DashboardIcon - keeping them as is, assume they are there)
+// Since I cannot match "..." without replacing them or using exact context.
+// I will target the Component `Header` definition specifically to add the ref and effect.
+// And I will target the top import separately.
+
+// WAIT, I can't do multiple disjoint edits easily in one replace block if I don't include the middle.
+// I will accept I need 2 replaces or 1 big one.
+// Let's do 1 big one for the Component Body, and one for Import?
+// Actually, `replace_file_content` supports relatively targeted replacements.
+
+// Step 1: Update Imports
+// Step 2: Update Header component body (hooks + effect + input render)
+
+// Let's try to update imports first.
+
+
+// ... (Icons remain same, I will not include them in replacement if I can target just top imports which I can't easily without large context)
+// Optimally, I will replace the imports mostly.
 
 const Logo = () => (
     <div className="header-logo">
@@ -61,6 +83,7 @@ const DashboardIcon = () => (
 );
 
 
+
 export default function Header() {
     const navigate = useNavigate();
     const userInfo = JSON.parse(localStorage.getItem('userInfo'));
@@ -69,6 +92,49 @@ export default function Header() {
     const [addresses, setAddresses] = useState([]);
     const [loadingAddresses, setLoadingAddresses] = useState(false);
     const [selectedAddress, setSelectedAddress] = useState(null);
+
+    // Search States
+    const [searchTerm, setSearchTerm] = useState('');
+    const [suggestions, setSuggestions] = useState([]);
+    const [showSuggestions, setShowSuggestions] = useState(false);
+
+    // Ref for search input
+    const inputRef = useRef(null);
+
+    useEffect(() => {
+        const delayDebounceFn = setTimeout(async () => {
+            if (searchTerm.trim().length > 1) {
+                // Only fetch and show if input is focused (prevents reopening on click selection)
+                if (document.activeElement === inputRef.current) {
+                    try {
+                        const { data } = await axios.get(`/api/products/suggestions?search=${searchTerm}`);
+                        setSuggestions(data);
+                        // Double check focus before showing
+                        if (document.activeElement === inputRef.current) {
+                            setShowSuggestions(true);
+                        }
+                    } catch (error) {
+                        console.error("Error fetching suggestions", error);
+                    }
+                }
+            } else {
+                setSuggestions([]);
+                setShowSuggestions(false);
+            }
+        }, 300);
+
+        return () => clearTimeout(delayDebounceFn);
+    }, [searchTerm]);
+
+    const handleInputChange = (e) => {
+        setSearchTerm(e.target.value);
+    };
+
+    const handleSuggestionClick = (term) => {
+        setSearchTerm(term);
+        setShowSuggestions(false);
+        navigate(`/search?q=${term}`);
+    };
 
     const handleLocationClick = async () => {
         setShowLocationModal(true);
@@ -97,15 +163,15 @@ export default function Header() {
     const logoutHandler = async () => {
         await signOut(auth);
         localStorage.removeItem('userInfo');
-        setShowProfileDropdown(false);
+        setDropdownOpen(false);
         navigate('/login');
     };
 
     const handleSearch = (e) => {
         e.preventDefault();
-        const query = e.target.search.value;
-        if (query.trim()) {
-            navigate(`/search?q=${query}`);
+        if (searchTerm.trim()) {
+            navigate(`/search?q=${searchTerm}`);
+            setShowSuggestions(false);
         }
     };
 
@@ -131,35 +197,43 @@ export default function Header() {
 
                     {/* Center: Search */}
                     <div className="header-search-container">
-                        <div className="search-wrapper">
-                            <form onSubmit={handleSearch} className="relative">
-                                <div className="search-box-relative">
-                                    {/* Camera button (decorative) */}
-                                    <button
-                                        type="button"
-                                        aria-label="Search by image"
-                                        className="search-img-btn"
-                                    >
-                                        <svg style={{ width: '1.25rem', height: '1.25rem' }} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                            <path d="M4 7h3l2-2h6l2 2h3v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                                            <path d="M10 11a2 2 0 1 0 4 0 2 2 0 0 0-4 0z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                                        </svg>
-                                    </button>
-
-                                    <input
-                                        id="search"
-                                        name="search"
-                                        type="search"
-                                        placeholder="Search for products, brands, or styles"
-                                        className="search-input"
-                                        aria-label="Search products, brands, or styles"
-                                    />
-                                    <div className="search-icon-right">
-                                        <svg style={{ width: '1.25rem', height: '1.25rem' }} viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /><circle cx="11" cy="11" r="6" stroke="currentColor" strokeWidth="1.5" /></svg>
-                                    </div>
+                        <form onSubmit={handleSearch} className="search-form" style={{ position: 'relative' }}>
+                            <div className="search-input-group">
+                                <div className="search-icon-wrapper">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="search-icon-svg">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
                                 </div>
-                            </form>
-                        </div>
+                                <input
+                                    ref={inputRef}
+                                    type="text"
+                                    name="search"
+                                    value={searchTerm}
+                                    onChange={handleInputChange}
+                                    onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
+                                    onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                                    placeholder="Search for products..."
+                                    className="search-input-field"
+                                    autoComplete="off"
+                                />
+                                <button type="submit" className="search-submit-btn">
+                                    Search
+                                </button>
+                            </div>
+                            {showSuggestions && suggestions.length > 0 && (
+                                <div className="suggestions-dropdown">
+                                    {suggestions.map((s, idx) => (
+                                        <div key={idx} className="suggestion-item" onClick={() => handleSuggestionClick(s)}>
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="suggestion-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                            {s}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </form>
                     </div>
 
                     {/* Right: icons with labels */}

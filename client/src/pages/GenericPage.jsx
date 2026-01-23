@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
+import './GenericPage.css';
 
 const GenericPage = () => {
     const { slug } = useParams();
@@ -28,21 +29,20 @@ const GenericPage = () => {
         }
     }, [slug]);
 
-    if (loading) return <div className="container" style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>;
+    if (loading) return <div className="generic-page-container" style={{ textAlign: 'center' }}>Loading...</div>;
 
     if (error) return (
-        <div className="container" style={{ padding: '3rem', textAlign: 'center' }}>
+        <div className="generic-page-container" style={{ textAlign: 'center' }}>
             <h2>Page Not Found</h2>
             <p>The page you are looking for does not exist.</p>
         </div>
     );
 
     return (
-        <div className="container" style={{ padding: '2rem 1rem', maxWidth: '800px', margin: '0 auto' }}>
-            <h1 style={{ marginBottom: '1.5rem', fontSize: '2rem', textAlign: 'center' }}>{pageData.title}</h1>
+        <div className="generic-page-container">
+            <h1 className="generic-page-title">{pageData.title}</h1>
             <div
                 className="page-content"
-                style={{ lineHeight: '1.6', color: '#333' }}
                 dangerouslySetInnerHTML={{ __html: pageData.content }}
             />
         </div>

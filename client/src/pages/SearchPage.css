@@ -1,0 +1,61 @@
+/* SearchPage.css */
+
+.search-page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    min-height: 80vh;
+}
+
+.search-header {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 1rem;
+}
+
+.search-title {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.search-subtitle {
+    color: #64748b;
+    margin-top: 0.5rem;
+}
+
+.search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.search-no-results {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: #64748b;
+}
+
+.search-no-results-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1.5rem;
+    color: #94a3b8;
+}
+
+.search-loading {
+    display: flex;
+    justify-content: center;
+    padding: 4rem;
+    color: #64748b;
+    font-size: 1.25rem;
+}
+
+.search-error {
+    color: #ef4444;
+    text-align: center;
+    padding: 2rem;
+    background-color: #fef2f2;
+    border-radius: 0.5rem;
+    border: 1px solid #fee2e2;
+}

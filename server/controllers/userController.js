@@ -162,4 +162,32 @@ const updateAddress = asyncHandler(async (req, res) => {
     res.json({ id: updatedDoc.id, ...updatedDoc.data() });
 });
 
-module.exports = { authUser, registerUser, getAddresses, addAddress, deleteAddress, updateUserProfile, updateAddress };
+// @desc    Get all users
+// @route   GET /api/users
+// @access  Private/Admin
+const getUsers = asyncHandler(async (req, res) => {
+    const snapshot = await db.collection('users').get();
+    const users = snapshot.docs.map(doc => ({ _id: doc.id, ...doc.data() }));
+    // Try to get last login from Auth user record if possible? 
+    // Admin SDK can fetch user records. We have 'auth' exported from config.
+    // 'auth' usually is the admin auth service.
+    // Let's try to populate metadata.lastLogin
+
+    const usersWithMeta = await Promise.all(users.map(async (user) => {
+        try {
+            const userRecord = await auth.getUser(user._id);
+            return {
+                ...user,
+                lastLoginAt: userRecord.metadata.lastSignInTime,
+                createdAt: userRecord.metadata.creationTime
+            };
+        } catch (e) {
+            // User might be deleted in auth but exists in DB or vice versa
+            return user;
+        }
+    }));
+
+    res.json(usersWithMeta);
+});
+
+module.exports = { authUser, registerUser, getAddresses, addAddress, deleteAddress, updateUserProfile, updateAddress, getUsers };

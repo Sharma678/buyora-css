@@ -11,6 +11,40 @@ const snapshotToArray = (snapshot) => {
     return list;
 };
 
+// @desc    Fetch product suggestions
+// @route   GET /api/products/suggestions
+// @access  Public
+const getProductSuggestions = asyncHandler(async (req, res) => {
+    const keyword = req.query.search ? req.query.search.toLowerCase() : '';
+
+    if (!keyword) {
+        res.json([]);
+        return;
+    }
+
+    const query = db.collection('products');
+    const snapshot = await query.get();
+    let products = snapshotToArray(snapshot);
+
+    // Fetch active categories for filtering
+    const categoriesSnapshot = await db.collection('categories').where('isActive', '==', true).get();
+    const activeCategoryIds = new Set();
+    categoriesSnapshot.forEach(doc => activeCategoryIds.add(doc.id));
+
+    // Filter active and match keyword
+    const suggestions = products
+        .filter(p => {
+            if (p.isActive === false) return false;
+            // If product has a category, it must be active
+            if (p.category && !activeCategoryIds.has(p.category)) return false;
+            return p.name.toLowerCase().includes(keyword);
+        })
+        .map(p => p.name)
+        .slice(0, 5);
+
+    res.json(suggestions);
+});
+
 // @desc    Fetch all products with filters, sort, pagination
 // @route   GET /api/products
 // @access  Public
@@ -21,8 +55,18 @@ const getProducts = asyncHandler(async (req, res) => {
     const snapshot = await query.get();
     let products = snapshotToArray(snapshot);
 
-    // Filter active only for public view
-    products = products.filter(p => p.isActive !== false);
+    // Fetch Active Categories to filter out products in inactive categories
+    const categoriesSnapshot = await db.collection('categories').where('isActive', '==', true).get();
+    const activeCategoryIds = new Set();
+    categoriesSnapshot.forEach(doc => activeCategoryIds.add(doc.id));
+
+    // Filter active only for public view & Active Category Check
+    products = products.filter(p => {
+        if (p.isActive === false) return false;
+        // If product has a category, it must be active
+        if (p.category && !activeCategoryIds.has(p.category)) return false;
+        return true;
+    });
 
     if (req.query.keyword) {
         const keyword = req.query.keyword.toLowerCase();
@@ -63,9 +107,23 @@ const getAdminProducts = asyncHandler(async (req, res) => {
     const snapshot = await query.get();
     let products = snapshotToArray(snapshot);
 
-    // No filtering for isActive
+    // Populate categories efficiently
+    const catsSnapshot = await db.collection('categories').get();
+    const categoriesMap = {};
+    catsSnapshot.forEach(doc => {
+        categoriesMap[doc.id] = { _id: doc.id, ...doc.data() };
+    });
 
-    // Keep sort logic if needed
+    products = products.map(p => {
+        let catData = p.category;
+        // If category is an ID string, lookup in map
+        if (typeof p.category === 'string' && categoriesMap[p.category]) {
+            catData = categoriesMap[p.category];
+        }
+        return { ...p, category: catData };
+    });
+
+    // Keep sort logic
     products.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     res.json({ products });
@@ -120,16 +178,21 @@ const createProduct = asyncHandler(async (req, res) => {
             t.set(counterRef, { current: 1000 });
         }
 
+        const { name, price, brand, category, countInStock, description, image, images } = req.body;
+
+        const mainImage = image || (images && images.length > 0 ? images[0] : 'https://via.placeholder.com/300');
+
         const newProduct = {
-            name: 'Sample Name',
-            price: 0,
+            name: name || 'Sample Name',
+            price: Number(price) || 0,
             user: req.user.uid,
-            image: 'https://via.placeholder.com/300',
-            brand: 'Sample Brand',
-            category: null,
-            countInStock: 0,
+            image: mainImage,
+            images: images || [mainImage],
+            brand: brand || 'Sample Brand',
+            category: category || null,
+            countInStock: Number(countInStock) || 0,
             numReviews: 0,
-            description: 'Sample description',
+            description: description || 'Sample description',
             sku: newSku,
             createdAt: new Date().toISOString(),
             isActive: true
@@ -147,7 +210,7 @@ const createProduct = asyncHandler(async (req, res) => {
 // @route   PUT /api/products/:id
 // @access  Private/Admin
 const updateProduct = asyncHandler(async (req, res) => {
-    const { name, price, description, image, brand, category, countInStock, isActive } = req.body;
+    const { name, price, description, image, images, brand, category, countInStock, isActive } = req.body;
     const productRef = db.collection('products').doc(req.params.id);
     const doc = await productRef.get();
 
@@ -157,6 +220,7 @@ const updateProduct = asyncHandler(async (req, res) => {
             price: price ?? doc.data().price,
             description: description ?? doc.data().description,
             image: image ?? doc.data().image,
+            images: images ?? doc.data().images ?? [],
             brand: brand ?? doc.data().brand,
             category: category ?? doc.data().category,
             countInStock: countInStock ?? doc.data().countInStock,
@@ -231,6 +295,7 @@ const deleteProduct = asyncHandler(async (req, res) => {
 
 module.exports = {
     getProducts,
+    getProductSuggestions,
     getProductById,
     createProduct,
     updateProduct,

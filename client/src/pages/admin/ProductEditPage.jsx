@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import './ProductEditPage.css';
 
 const ProductEditPage = () => {
     const { id } = useParams();
@@ -9,6 +10,7 @@ const ProductEditPage = () => {
     const [name, setName] = useState('');
     const [price, setPrice] = useState(0);
     const [image, setImage] = useState('');
+    const [images, setImages] = useState([]); // Multiple images
     const [brand, setBrand] = useState('');
     const [category, setCategory] = useState('');
     const [countInStock, setCountInStock] = useState(0);
@@ -35,6 +37,7 @@ const ProductEditPage = () => {
                 setName(product.name);
                 setPrice(product.price);
                 setImage(product.image);
+                setImages(product.images || [product.image]); // Fill images if exists, else fallback
                 setBrand(product.brand);
                 setCategory(product.category?._id || product.category); // Handle populated or not
                 setCountInStock(product.countInStock);
@@ -54,29 +57,49 @@ const ProductEditPage = () => {
     }, [id, navigate, userInfo]);
 
     const uploadFileHandler = async (e) => {
-        const file = e.target.files[0];
+        const files = Array.from(e.target.files);
+        if (files.length === 0) return;
+
         const formData = new FormData();
-        formData.append('image', file);
+        files.forEach(file => {
+            formData.append('images', file);
+        });
         setUploading(true);
 
         try {
             const config = {
                 headers: {
                     'Content-Type': 'multipart/form-data',
-                    Authorization: `Bearer ${userInfo.token}`, // Upload route might need auth? I didn't add it in index.js but usually yes.
-                    // My uploadRoutes.js doesn't use 'protect'. It's public for now or I should add it?
-                    // I used app.use('/api/upload', uploadRoutes). Inside uploadRoutes I didn't use protect.
-                    // So public upload.
+                    Authorization: `Bearer ${userInfo.token}`,
                 },
             };
 
             const { data } = await axios.post('/api/upload', formData, config);
-            setImage(data); // returns path
+            // data is array of urls
+            setImages(prev => [...prev, ...data]);
+            if (!image && data.length > 0) setImage(data[0]);
+
             setUploading(false);
         } catch (error) {
             console.error(error);
             setUploading(false);
+            alert('Upload failed');
         }
+    };
+
+    const removeImage = (indexToRemove) => {
+        const urlToRemove = images[indexToRemove];
+        const newImages = images.filter((_, index) => index !== indexToRemove);
+        setImages(newImages);
+
+        // If we removed the main image, update it to the next available or empty
+        if (image === urlToRemove) {
+            setImage(newImages.length > 0 ? newImages[0] : '');
+        }
+    };
+
+    const setMainImage = (url) => {
+        setImage(url);
     };
 
     const submitHandler = async (e) => {
@@ -96,8 +119,9 @@ const ProductEditPage = () => {
                     price,
                     description,
                     image,
+                    images,
                     brand,
-                    category, // Sending ID
+                    category,
                     countInStock,
                 },
                 config
@@ -109,58 +133,129 @@ const ProductEditPage = () => {
         }
     };
 
-    if (loading) return <div>Loading...</div>;
-    if (error) return <div>{error}</div>;
+    if (loading) return <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>Loading Product Details...</div>;
+    if (error) return <div style={{ padding: '2rem', textAlign: 'center', color: '#ef4444' }}>{error}</div>;
 
     return (
-        <div className="container" style={{ padding: '2rem 0' }}>
-            <Link to="/admin/products" className="btn btn-light" style={{ marginBottom: '1rem' }}>Go Back</Link>
-            <h1>Edit Product</h1>
-            <div className="card" style={{ maxWidth: '600px' }}>
+        <div className="product-edit-container">
+            <div className="edit-header">
+                <Link to="/admin/products" className="btn-back">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: '1.25rem', height: '1.25rem' }}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                    </svg>
+                    Back to Products
+                </Link>
+                <h1 className="edit-title">Edit Product</h1>
+            </div>
+
+            <div className="edit-card">
                 <form onSubmit={submitHandler}>
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block' }}>Name</label>
-                        <input type="text" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '100%', padding: '0.5rem' }} />
+                    <div className="form-grid">
+                        <div className="form-group full-width">
+                            <label className="form-label">Product Name</label>
+                            <input
+                                type="text"
+                                className="form-input"
+                                placeholder="Enter product name"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Price (₹)</label>
+                            <input
+                                type="number"
+                                className="form-input"
+                                placeholder="0.00"
+                                value={price}
+                                onChange={(e) => setPrice(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Count In Stock</label>
+                            <input
+                                type="number"
+                                className="form-input"
+                                placeholder="0"
+                                value={countInStock}
+                                onChange={(e) => setCountInStock(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Category</label>
+                            <select
+                                className="form-select"
+                                value={category}
+                                onChange={(e) => setCategory(e.target.value)}
+                            >
+                                <option value="">Select Category</option>
+                                {categories.map(c => (
+                                    <option key={c._id} value={c._id}>{c.name}</option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Brand</label>
+                            <input
+                                type="text"
+                                className="form-input"
+                                placeholder="Enter brand name"
+                                value={brand}
+                                onChange={(e) => setBrand(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="form-group full-width">
+                            <label className="form-label">Images</label>
+                            <div className="file-upload-wrapper">
+                                <input type="file" multiple className="file-input" onChange={uploadFileHandler} />
+                                {uploading && <div className="upload-status">Uploading images...</div>}
+                            </div>
+                            <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem', flexWrap: 'wrap' }}>
+                                {images.map((img, index) => (
+                                    <div key={index} style={{ position: 'relative', width: '80px', height: '80px', border: image === img ? '2px solid #7c3aed' : '1px solid #e2e8f0', borderRadius: '0.5rem', overflow: 'hidden' }}>
+                                        <img
+                                            src={img}
+                                            alt=""
+                                            style={{ width: '100%', height: '100%', objectFit: 'cover', cursor: 'pointer' }}
+                                            onClick={() => setMainImage(img)}
+                                            title="Click to set as main image"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => removeImage(index)}
+                                            style={{
+                                                position: 'absolute', top: 2, right: 2,
+                                                background: 'rgba(239, 68, 68, 0.9)', color: 'white', border: 'none',
+                                                borderRadius: '50%', width: '18px', height: '18px',
+                                                fontSize: '10px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                            }}
+                                        >✕</button>
+                                    </div>
+                                ))}
+                            </div>
+                            {image && <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.5rem' }}>Main Image Selected: {image.split('/').pop().split('?')[0]}</div>}
+                        </div>
+
+                        <div className="form-group full-width">
+                            <label className="form-label">Description</label>
+                            <textarea
+                                className="form-textarea"
+                                placeholder="Enter product description"
+                                value={description}
+                                onChange={(e) => setDescription(e.target.value)}
+                            ></textarea>
+                        </div>
                     </div>
 
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block' }}>Price (₹)</label>
-                        <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: '100%', padding: '0.5rem' }} />
+                    <div className="form-actions">
+                        <Link to="/admin/products" className="btn-cancel">Cancel</Link>
+                        <button type="submit" className="btn-submit">Update Product</button>
                     </div>
-
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block' }}>Image</label>
-                        <input type="text" value={image} onChange={(e) => setImage(e.target.value)} style={{ width: '100%', padding: '0.5rem', marginBottom: '0.5rem' }} />
-                        <input type="file" onChange={uploadFileHandler} />
-                        {uploading && <div>Uploading...</div>}
-                    </div>
-
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block' }}>Brand</label>
-                        <input type="text" value={brand} onChange={(e) => setBrand(e.target.value)} style={{ width: '100%', padding: '0.5rem' }} />
-                    </div>
-
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block' }}>Category</label>
-                        <select value={category} onChange={(e) => setCategory(e.target.value)} style={{ width: '100%', padding: '0.5rem' }}>
-                            <option value="">Select Category</option>
-                            {categories.map(c => (
-                                <option key={c._id} value={c._id}>{c.name}</option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block' }}>Count In Stock</label>
-                        <input type="number" value={countInStock} onChange={(e) => setCountInStock(e.target.value)} style={{ width: '100%', padding: '0.5rem' }} />
-                    </div>
-
-                    <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block' }}>Description</label>
-                        <textarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '100%', padding: '0.5rem', height: '100px' }}></textarea>
-                    </div>
-
-                    <button type="submit" className="btn btn-primary">Update</button>
                 </form>
             </div>
         </div>

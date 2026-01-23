@@ -4,11 +4,16 @@ import { Link } from 'react-router-dom';
 import { formatPrice } from '../utils/formatters';
 import './HomePage.css';
 
+import ProductCard from '../components/ProductCard';
+
 const HomePage = () => {
     const [sections, setSections] = useState([]);
     const [products, setProducts] = useState([]);
+    const [wishlistIds, setWishlistIds] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+
+    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
 
     useEffect(() => {
         const fetchData = async () => {
@@ -20,6 +25,13 @@ const HomePage = () => {
                 // Fetch products (for default grid if enabled or dynamic sections)
                 const { data: productsData } = await axios.get('/api/products?pageSize=8');
                 setProducts(productsData.products);
+
+                // Fetch Wishlist if logged in
+                if (userInfo) {
+                    const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
+                    const { data: wishlistData } = await axios.get('/api/wishlist', config);
+                    setWishlistIds(wishlistData.map(item => item.product)); // Assuming item.product is ID or object with ID
+                }
 
                 setLoading(false);
             } catch (err) {
@@ -64,21 +76,11 @@ const HomePage = () => {
                         </div>
                         <div className="product-grid">
                             {products.slice(0, section.content.limit || 8).map((product) => (
-                                <div key={product._id} className="product-card">
-                                    <div className="product-img-wrapper">
-                                        <img
-                                            src={product.image}
-                                            alt={product.name}
-                                            className="product-img"
-                                        />
-                                    </div>
-                                    <div className="product-details">
-                                        <Link to={`/product/${product._id}`} className="product-title-link">
-                                            <h3 className="product-title">{product.name}</h3>
-                                        </Link>
-                                        <p className="product-price">{formatPrice(product.price)}</p>
-                                    </div>
-                                </div>
+                                <ProductCard
+                                    key={product._id}
+                                    product={product}
+                                    initialIsWishlisted={wishlistIds.includes(product._id)}
+                                />
                             ))}
                         </div>
                     </div>
@@ -107,21 +109,11 @@ const HomePage = () => {
                     </div>
                     <div className="product-grid">
                         {products.map((product) => (
-                            <div key={product._id} className="product-card">
-                                <div className="product-img-wrapper">
-                                    <img
-                                        src={product.image}
-                                        alt={product.name}
-                                        className="product-img"
-                                    />
-                                </div>
-                                <div className="product-details">
-                                    <Link to={`/product/${product._id}`} className="product-title-link">
-                                        <h3 className="product-title">{product.name}</h3>
-                                    </Link>
-                                    <p className="product-price">{formatPrice(product.price)}</p>
-                                </div>
-                            </div>
+                            <ProductCard
+                                key={product._id}
+                                product={product}
+                                initialIsWishlisted={wishlistIds.includes(product._id)}
+                            />
                         ))}
                     </div>
                 </div>

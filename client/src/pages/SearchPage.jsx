@@ -1,56 +1,81 @@
 import { useState, useEffect } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { formatPrice } from '../utils/formatters';
+import ProductCard from '../components/ProductCard';
+import './SearchPage.css';
 
 const SearchPage = () => {
     const location = useLocation();
     const query = new URLSearchParams(location.search).get('q');
 
     const [products, setProducts] = useState([]);
+    const [wishlistIds, setWishlistIds] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
+    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+
     useEffect(() => {
-        const fetchSearchResults = async () => {
+        const fetchData = async () => {
             setLoading(true);
+            setError(null);
             try {
-                const { data } = await axios.get(`/api/products?keyword=${query}&pageSize=100`);
-                setProducts(data.products);
+                // Fetch Products
+                const { data: searchData } = await axios.get(`/api/products?keyword=${query}&pageSize=100`);
+                setProducts(searchData.products);
+
+                // Fetch Wishlist if logged in
+                if (userInfo) {
+                    const config = { headers: { Authorization: `Bearer ${userInfo.token}` } };
+                    const { data: wishlistData } = await axios.get('/api/wishlist', config);
+                    setWishlistIds(wishlistData.map(item => item.product));
+                }
+
                 setLoading(false);
             } catch (err) {
-                setError(err.message);
+                setError(err.response?.data?.message || err.message);
                 setLoading(false);
             }
         };
 
         if (query) {
-            fetchSearchResults();
+            fetchData();
+        } else {
+            // Case where no query is provided? Just clear or show text
+            setLoading(false);
+            setProducts([]);
         }
     }, [query]);
 
     return (
-        <div className="container" style={{ padding: '2rem 0' }}>
-            <h1>Search Results for "{query}"</h1>
+        <div className="search-page-container">
+            <div className="search-header">
+                <h1 className="search-title">Search Results</h1>
+                <p className="search-subtitle">
+                    {loading ? 'Searching...' : `Found ${products.length} result(s) for "${query}"`}
+                </p>
+            </div>
+
             {loading ? (
-                <div>Loading...</div>
+                <div className="search-loading">Searching your amazing items...</div>
             ) : error ? (
-                <div>{error}</div>
+                <div className="search-error">Error: {error}</div>
             ) : products.length === 0 ? (
-                <div>No products found matching your search.</div>
+                <div className="search-no-results">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="search-no-results-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <h3>No results found</h3>
+                    <p>We couldn't find any products matching "{query}". Try checking your spelling or using differrent keywords.</p>
+                </div>
             ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '2rem' }}>
+                <div className="search-grid">
                     {products.map((product) => (
-                        <div key={product._id} className="card">
-                            <div style={{ height: '200px', backgroundColor: '#f1f5f9', marginBottom: '1rem', borderRadius: '0.25rem', overflow: 'hidden' }}>
-                                <img src={product.image} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            </div>
-                            <Link to={`/product/${product._id}`}>
-                                <h3>{product.name}</h3>
-                            </Link>
-                            <p style={{ fontWeight: 'bold', fontSize: '1.25rem' }}>{formatPrice(product.price || 0)}</p>
-                            <p style={{ fontSize: '0.9rem', color: '#666' }}>SKU: {product.sku}</p>
-                        </div>
+                        <ProductCard
+                            key={product._id}
+                            product={product}
+                            initialIsWishlisted={wishlistIds.includes(product._id)}
+                        />
                     ))}
                 </div>
             )}

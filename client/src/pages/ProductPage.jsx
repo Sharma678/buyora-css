@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { formatPrice } from '../utils/formatters';
+import ProductCard from '../components/ProductCard';
 import './ProductPage.css';
 
 const ProductPage = () => {
@@ -13,6 +14,8 @@ const ProductPage = () => {
     const [qty, setQty] = useState(1);
     const [relatedProducts, setRelatedProducts] = useState([]);
     const [isWishlisted, setIsWishlisted] = useState(false);
+    const [wishlistIds, setWishlistIds] = useState([]);
+    const [activeImage, setActiveImage] = useState('');
 
     const userInfo = JSON.parse(localStorage.getItem('userInfo'));
 
@@ -26,8 +29,12 @@ const ProductPage = () => {
                     headers: { Authorization: `Bearer ${userInfo.token}` }
                 };
                 const { data } = await axios.get('/api/wishlist', config);
-                const found = data.find(x => x.product === product._id);
-                setIsWishlisted(!!found);
+                // Standardize: array of IDs
+                const ids = data.map(x => x.product);
+                setWishlistIds(ids);
+
+                // Set main product status
+                setIsWishlisted(ids.includes(product._id));
             } catch (err) {
                 console.error(err);
             }
@@ -49,6 +56,7 @@ const ProductPage = () => {
             if (isWishlisted) {
                 await axios.delete(`/api/wishlist/${product._id}`, config);
                 setIsWishlisted(false);
+                setWishlistIds(prev => prev.filter(id => id !== product._id));
             } else {
                 await axios.post('/api/wishlist', {
                     productId: product._id,
@@ -57,6 +65,7 @@ const ProductPage = () => {
                     image: product.image
                 }, config);
                 setIsWishlisted(true);
+                setWishlistIds(prev => [...prev, product._id]);
             }
         } catch (err) {
             alert(err.message);
@@ -68,6 +77,7 @@ const ProductPage = () => {
             try {
                 const { data } = await axios.get(`/api/products/${id}`);
                 setProduct(data);
+                setActiveImage(data.image);
                 setLoading(false);
             } catch (err) {
                 setError(err.response?.data?.message || err.message);
@@ -159,13 +169,34 @@ const ProductPage = () => {
             </Link>
 
             <div className="product-detail-grid">
-                {/* Left: Image */}
+                {/* Left: Image Gallery */}
                 <div className="product-image-wrapper">
                     <img
-                        src={product.image}
+                        src={activeImage || product.image}
                         alt={product.name}
                         className="product-img"
                     />
+                    {product.images && product.images.length > 1 && (
+                        <div className="image-thumbnails" style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem', overflowX: 'auto' }}>
+                            {product.images.map((img, idx) => (
+                                <img
+                                    key={idx}
+                                    src={img}
+                                    alt=""
+                                    onClick={() => setActiveImage(img)}
+                                    style={{
+                                        width: '60px',
+                                        height: '60px',
+                                        objectFit: 'cover',
+                                        borderRadius: '4px',
+                                        cursor: 'pointer',
+                                        border: activeImage === img ? '2px solid #7c3aed' : '1px solid #e2e8f0',
+                                        opacity: activeImage === img ? 1 : 0.7
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Right: Info & Actions */}
@@ -251,15 +282,11 @@ const ProductPage = () => {
                     <h2 className="related-title">Related Products</h2>
                     <div className="related-grid">
                         {relatedProducts.map((p) => (
-                            <Link to={`/product/${p._id}`} key={p._id} className="related-card">
-                                <div className="related-img-wrapper">
-                                    <img src={p.image} alt={p.name} className="related-img" />
-                                </div>
-                                <div className="related-info">
-                                    <div className="related-name">{p.name}</div>
-                                    <div className="related-price">{formatPrice(p.price)}</div>
-                                </div>
-                            </Link>
+                            <ProductCard
+                                key={p._id}
+                                product={p}
+                                initialIsWishlisted={wishlistIds.includes(p._id)}
+                            />
                         ))}
                     </div>
                 </div>
