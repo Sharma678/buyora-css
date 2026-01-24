@@ -1,16 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --primary-color: #3f6212;
-  /* Green based on Login Page */
+  --primary-color: #7c3aed;
+  /* Violet */
+  --primary-hover: #6d28d9;
+  /* Darker Violet */
   --secondary-color: #64748b;
   /* Slate 500 */
-  --accent-color: #f59e0b;
-  /* Amber 500 */
+  --accent-color: #4abdb8;
+  /* Teal */
+  --dark-bg: #21283a;
+  /* Dark Blue */
   --bg-color: #f8fafc;
   /* Slate 50 */
-  --text-color: #1e293b;
-  /* Slate 800 */
+  --text-color: #0f172a;
+  /* Slate 900 */
   --card-bg: #ffffff;
   --border-color: #e2e8f0;
   --success-color: #10b981;
@@ -55,7 +59,7 @@ a {
 }
 
 a:hover {
-  color: #365314;
+  color: var(--primary-hover);
   /* Darker Green */
 }
 
@@ -82,7 +86,7 @@ a:hover {
 }
 
 .btn-primary:hover {
-  background-color: #365314;
+  background-color: var(--primary-hover);
 }
 
 .card {

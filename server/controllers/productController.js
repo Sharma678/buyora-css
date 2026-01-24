@@ -77,9 +77,25 @@ const getProducts = asyncHandler(async (req, res) => {
     }
 
     if (req.query.category) {
-        const cat = req.query.category;
-        // Check if cat is ID or Name? Usually ID.
-        products = products.filter(p => p.category === cat || (p.category && p.category._id === cat));
+        const catQuery = req.query.category.trim();
+        let targetCatId = null;
+
+        // Try direct ID match or Name match
+        // Note: activeCategoryIds is a Set of IDs, but we need names too.
+        // Let's re-use categoriesSnapshot data more fully.
+        categoriesSnapshot.forEach(doc => {
+            const data = doc.data();
+            if (doc.id === catQuery || (data.name && data.name.toLowerCase() === catQuery.toLowerCase())) {
+                targetCatId = doc.id;
+            }
+        });
+
+        if (targetCatId) {
+            products = products.filter(p => p.category === targetCatId || (p.category && p.category._id === targetCatId));
+        } else {
+            // If category matches nothing, return empty (strict filter)
+            products = [];
+        }
     }
 
     if (req.query.minPrice) products = products.filter(p => p.price >= Number(req.query.minPrice));

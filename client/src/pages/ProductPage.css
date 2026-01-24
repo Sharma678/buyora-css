@@ -78,20 +78,93 @@
     margin-bottom: 1.5rem;
 }
 
-.product-description-label {
-    font-weight: 600;
-    color: #334155;
-    margin-bottom: 0.5rem;
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    letter-spacing: 0.05em;
+/* Description Section (New Professional Layout) */
+.product-description-container {
+    margin-top: 3rem;
+    padding: 2.5rem;
+    background-color: white;
+    border-radius: 1rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    /* Ensure content stays strictly inside */
+    overflow: hidden;
+    width: 100%;
 }
 
-.product-description {
+.section-title-small {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.product-description-content {
+    color: #334155;
+    line-height: 1.8;
+    font-size: 1.05rem;
+    /* Prevent text overflow */
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+    width: 100%;
+}
+
+/* Rich Text Content Styling */
+.product-description-content p {
+    margin-bottom: 1rem;
+    max-width: 100%;
+}
+
+.product-description-content h1,
+.product-description-content h2,
+.product-description-content h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    color: #0f172a;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.product-description-content ul,
+.product-description-content ol {
+    margin-bottom: 1rem;
+    padding-left: 1.5rem;
+}
+
+.product-description-content li {
+    margin-bottom: 0.5rem;
+}
+
+.product-description-content img,
+.product-description-content video,
+.product-description-content iframe {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    margin: 1.5rem 0;
+    display: block;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.product-description-content pre {
+    background: #f1f5f9;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.product-description-content blockquote {
+    border-left: 4px solid var(--primary-color);
+    padding-left: 1rem;
+    margin: 1.5rem 0;
+    font-style: italic;
     color: #64748b;
-    line-height: 1.7;
-    margin-bottom: 2rem;
-    font-size: 1rem;
+    background-color: #f8fafc;
+    padding: 1rem;
+    border-radius: 0 0.5rem 0.5rem 0;
 }
 
 /* Action Card */
@@ -195,12 +268,12 @@
     font-size: 1rem;
     cursor: pointer;
     transition: background-color 0.2s;
-    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.25);
+    box-shadow: 0 4px 6px rgba(124, 58, 237, 0.25);
 }
 
 .add-cart-btn:hover:not(:disabled) {
-    background-color: #2563eb;
-    box-shadow: 0 6px 8px rgba(37, 99, 235, 0.3);
+    background-color: var(--primary-hover);
+    box-shadow: 0 6px 8px rgba(124, 58, 237, 0.3);
 }
 
 .add-cart-btn:disabled {

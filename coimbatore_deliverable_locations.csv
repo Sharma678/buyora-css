@@ -1,0 +1,11 @@
+Pincode,City,State,Country,DeliveryCharge,COD,EstimatedDays,Couriers
+641001,Coimbatore,Tamil Nadu,India,40,Yes,5,"IndiaPost,Delhivery"
+641002,Coimbatore,Tamil Nadu,India,40,Yes,4,"IndiaPost,EcomExpress"
+641004,Coimbatore,Tamil Nadu,India,50,Yes,8,"Delhivery,XpressBees"
+641006,Coimbatore,Tamil Nadu,India,50,Yes,3,"IndiaPost,Delhivery"
+641008,Coimbatore,Tamil Nadu,India,60,Yes,2,IndiaPost
+641012,Coimbatore,Tamil Nadu,India,50,Yes,6,"Delhivery,EcomExpress"
+,Coimbatore,Tamil Nadu,India,60,No,2,IndiaPost
+641015,Coimbatore,Tamil Nadu,India,40,Yes,5,Delhivery
+641018,Coimbatore,Tamil Nadu,India,50,Yes,3,"XpressBees,Delhivery"
+641020,Coimbatore,Tamil Nadu,India,60,No,5,IndiaPost

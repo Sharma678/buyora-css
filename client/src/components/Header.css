@@ -344,8 +344,8 @@
 }
 
 .signin-btn {
-    background-color: #FFD814;
-    color: #111;
+    background-color: var(--primary-color);
+    color: white;
     width: 100%;
     padding: 0.5rem;
     border: none;
@@ -353,11 +353,11 @@
     font-weight: 500;
     cursor: pointer;
     margin-bottom: 1rem;
-    box-shadow: 0 2px 5px rgba(213, 217, 217, .5);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 .signin-btn:hover {
-    background-color: #F7CA00;
+    background-color: var(--primary-hover);
 }
 
 .separator {
@@ -398,8 +398,9 @@
 }
 
 .pincode-input:focus {
-    box-shadow: 0 0 0 3px #c8f3fa;
-    border-color: #007185;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+    /* Violet with opacity */
+    border-color: var(--primary-color);
     outline: none;
 }
 
@@ -409,12 +410,23 @@
     border: 1px solid #d5d9d9;
     border-radius: 8px;
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(213, 217, 217, .5);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
     font-size: 0.9rem;
+    color: var(--primary-color);
+    font-weight: 500;
 }
 
 .apply-btn:hover {
     background-color: #f7fafa;
+    border-color: var(--primary-color);
+}
+
+.apply-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: #e5e7eb;
+    color: #9ca3af;
+    border-color: #d1d5db;
 }
 
 .address-list {
@@ -431,5 +443,6 @@
 }
 
 .address-item:hover {
-    border-color: #e77600;
+    border-color: var(--primary-color);
+    background-color: #f8fafc;
 }

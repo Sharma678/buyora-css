@@ -56,7 +56,7 @@
 .address-item.selected {
     border-color: var(--primary-color);
     background-color: #eff6ff;
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
 }
 
 .address-header {
@@ -187,7 +187,7 @@
 .form-input:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
 }
 
 .shipping-btn {
@@ -210,7 +210,7 @@
 }
 
 .shipping-btn:hover:not(:disabled) {
-    background-color: #2563eb;
+    background-color: var(--primary-hover);
 }
 
 .cancel-btn {

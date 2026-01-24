@@ -241,6 +241,9 @@ const ProductListPage = () => {
                                 <th onClick={() => handleSort('isActive')} style={{ cursor: 'pointer', padding: '1rem 1.5rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: '700', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                                     Status {sortConfig.key === 'isActive' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
                                 </th>
+                                <th onClick={() => handleSort('countInStock')} style={{ cursor: 'pointer', padding: '1rem 1.5rem', textAlign: 'left', fontSize: '0.75rem', fontWeight: '700', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                                    In Stock {sortConfig.key === 'countInStock' && (sortConfig.direction === 'asc' ? '▲' : '▼')}
+                                </th>
                                 <th style={{ padding: '1rem 1.5rem', textAlign: 'right', fontSize: '0.75rem', fontWeight: '700', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Actions</th>
                             </tr>
                         </thead>
@@ -273,6 +276,9 @@ const ProductListPage = () => {
                                         }}>
                                             {product.isActive ? 'Active' : 'Inactive'}
                                         </span>
+                                    </td>
+                                    <td style={{ padding: '1rem 1.5rem', fontWeight: '600', color: product.countInStock > 0 ? '#1eb980' : '#ef4444' }}>
+                                        {product.countInStock}
                                     </td>
                                     <td style={{ padding: '1rem 1.5rem', textAlign: 'right' }}>
                                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
@@ -330,8 +336,8 @@ const ProductListPage = () => {
                                 </tr>
                             ))}
                             {processedProducts.length === 0 && (
-                                <tr>
-                                    <td colSpan="6" style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+                                <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                    <td colSpan="7" style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
                                         No products found.
                                     </td>
                                 </tr>

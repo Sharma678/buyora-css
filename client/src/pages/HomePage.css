@@ -52,7 +52,7 @@
     left: 0;
     width: 100%;
     padding: 3rem;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+    background: linear-gradient(to top, rgba(206, 135, 135, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
     color: white;
     display: flex;
     flex-direction: column;
@@ -63,7 +63,8 @@
     font-size: 3rem;
     font-weight: 800;
     margin-bottom: 0.5rem;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    color: #ffffffa2;
+    /* text-shadow: 0 2px 4px rgb(255, 255, 255); */
     line-height: 1.1;
 }
 
@@ -82,20 +83,25 @@
 }
 
 .hero-btn:hover {
-    background-color: #365314;
+    background-color: var(--primary-hover);
     transform: translateY(-2px);
     box-shadow: 0 6px 8px rgba(0, 0, 0, 0.25);
 }
 
+/* ... */
+
+
+
 /* --- Section Headers --- */
 .section-header {
-    margin-bottom: 2rem;
+    margin-bottom: 0.5rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
 .section-title {
+    height: 40px;
     font-size: 2rem;
     font-weight: 700;
     color: #111827;
@@ -241,4 +247,169 @@
     .product-img-wrapper {
         height: 220px;
     }
+}
+
+/* --- Promotional Banner --- */
+.promo-banner {
+    margin-bottom: 3rem;
+    border-radius: 1rem;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.promo-img {
+    width: 100%;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.promo-banner:hover .promo-img {
+    transform: scale(1.02);
+}
+
+/* --- Offer Strip --- */
+.offer-strip {
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 1rem;
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    border-radius: 0.5rem;
+    border: 1px solid #fcd34d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+}
+
+/* --- Category Showcase --- */
+.category-showcase {
+    margin-bottom: 2rem;
+}
+
+.category-showcase .section-header {
+    margin-bottom: 0.1rem;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 1rem;
+    justify-content: center;
+}
+
+.category-card {
+    background: white;
+    padding: 1.5rem 1rem;
+    border-radius: 0.75rem;
+    text-align: center;
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    color: #334155;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px -3px rgba(124, 58, 237, 0.15);
+    border-color: #ddd6fe;
+}
+
+.category-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+    color: var(--primary-color);
+    background-color: #f5f3ff;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.category-card:hover .category-icon {
+    background-color: #7c3aed;
+    color: white;
+    transform: scale(1.1) rotate(5deg);
+}
+
+.category-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.025em;
+    transition: color 0.3s ease;
+}
+
+.category-card:hover .category-name {
+    color: var(--primary-color);
+}
+
+/* --- Newsletter --- */
+.newsletter-section {
+    background-color: #21283a;
+    color: white;
+    padding: 4rem 2rem;
+    border-radius: 1rem;
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.newsletter-content {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.newsletter-title {
+    color: #4abdb8;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+.newsletter-text {
+    color: #94a3b8;
+    margin-bottom: 2rem;
+}
+
+.newsletter-form {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.newsletter-input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #475569;
+    background-color: #0f172a;
+    color: white;
+}
+
+.newsletter-btn {
+    padding: 0.75rem 1.5rem;
+    background-color: var(--primary-color);
+    color: white;
+    font-weight: 600;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.newsletter-btn:hover {
+    background-color: var(--primary-hover);
 }

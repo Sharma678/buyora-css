@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
 import './ProductEditPage.css';
 
 const ProductEditPage = () => {
@@ -243,12 +245,7 @@ const ProductEditPage = () => {
 
                         <div className="form-group full-width">
                             <label className="form-label">Description</label>
-                            <textarea
-                                className="form-textarea"
-                                placeholder="Enter product description"
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                            ></textarea>
+                            <ReactQuill theme="snow" value={description} onChange={setDescription} style={{ height: '200px', marginBottom: '50px' }} />
                         </div>
                     </div>
 

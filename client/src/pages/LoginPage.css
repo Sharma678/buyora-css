@@ -67,9 +67,8 @@
 
 .form-input:focus {
     outline: none;
-    border-color: #4ade80;
-    /* A fresh green hint, or primary color */
-    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.1);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
 }
 
 .form-input::placeholder {
@@ -93,8 +92,7 @@
 }
 
 .login-submit-btn:hover {
-    background-color: #365314;
-    /* Slightly darker */
+    background-color: var(--primary-hover);
 }
 
 /* Divider "Or" */
@@ -134,8 +132,7 @@
 }
 
 .login-link {
-    color: #4f46e5;
-    /* Indigo or blue */
+    color: var(--primary-color);
     font-weight: 600;
     text-decoration: none;
 }
@@ -149,9 +146,7 @@
 .login-image-container {
     flex: 1;
     display: none;
-    /* Hidden on mobile */
-    background-color: #f0fdf4;
-    /* Light green bg fallback */
+    background-color: #f5f3ff;
     position: relative;
     overflow: hidden;
 }

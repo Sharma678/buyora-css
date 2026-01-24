@@ -26,6 +26,12 @@ import GenericPage from './pages/GenericPage';
 import Footer from './components/Footer';
 import AdminLayout from './components/AdminLayout';
 import UserListPage from './pages/admin/UserListPage';
+import DiscountListPage from './pages/admin/DiscountListPage';
+import BannerListPage from './pages/admin/BannerListPage';
+import BannerEditPage from './pages/admin/BannerEditPage';
+import LocationListPage from './pages/admin/LocationListPage';
+import LocationEditPage from './pages/admin/LocationEditPage';
+import LocationBulkUploadPage from './pages/admin/LocationBulkUploadPage';
 
 function App() {
   return (
@@ -57,13 +63,22 @@ function App() {
             <Route path="categories" element={<CategoryListPage />} />
 // Route removed
             <Route path="orders" element={<OrderListPage />} />
+            <Route path="banners" element={<BannerListPage />} />
+            <Route path="banner/create" element={<BannerEditPage />} />
+            <Route path="banner/:id/edit" element={<BannerEditPage />} />
             <Route path="content" element={<ContentListPage />} />
             <Route path="content/:id/edit" element={<ContentEditPage />} />
 
             {/* New Sidebar Placeholders */}
             <Route path="users" element={<UserListPage />} />
-            <Route path="coupons" element={<div style={{ padding: '2rem' }}><h3>Coupons & Discounts</h3><p>Coming Soon</p></div>} />
-            <Route path="locations" element={<div style={{ padding: '2rem' }}><h3>Deliverable Locations</h3><p>Coming Soon</p></div>} />
+            <Route path="discounts" element={<DiscountListPage />} />
+            <Route path="coupons" element={<DiscountListPage />} />
+
+
+            <Route path="locations" element={<LocationListPage />} />
+            <Route path="location/bulk" element={<LocationBulkUploadPage />} />
+            <Route path="location/create" element={<LocationEditPage />} />
+            <Route path="location/:id/edit" element={<LocationEditPage />} />
             <Route path="site-settings" element={<SiteSettingsPage />} />
             <Route path="delivery" element={<div style={{ padding: '2rem' }}><h3>Delivery Management</h3><p>Coming Soon</p></div>} />
           </Route>

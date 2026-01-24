@@ -6,7 +6,8 @@ import './SearchPage.css';
 
 const SearchPage = () => {
     const location = useLocation();
-    const query = new URLSearchParams(location.search).get('q');
+    const query = new URLSearchParams(location.search).get('q') || '';
+    const category = new URLSearchParams(location.search).get('category') || '';
 
     const [products, setProducts] = useState([]);
     const [wishlistIds, setWishlistIds] = useState([]);
@@ -21,7 +22,7 @@ const SearchPage = () => {
             setError(null);
             try {
                 // Fetch Products
-                const { data: searchData } = await axios.get(`/api/products?keyword=${query}&pageSize=100`);
+                const { data: searchData } = await axios.get(`/api/products?keyword=${query}&category=${category}&pageSize=100`);
                 setProducts(searchData.products);
 
                 // Fetch Wishlist if logged in
@@ -38,21 +39,21 @@ const SearchPage = () => {
             }
         };
 
-        if (query) {
+        if (query || category) {
             fetchData();
         } else {
             // Case where no query is provided? Just clear or show text
             setLoading(false);
             setProducts([]);
         }
-    }, [query]);
+    }, [query, category]);
 
     return (
         <div className="search-page-container">
             <div className="search-header">
                 <h1 className="search-title">Search Results</h1>
                 <p className="search-subtitle">
-                    {loading ? 'Searching...' : `Found ${products.length} result(s) for "${query}"`}
+                    {loading ? 'Searching...' : `Found ${products.length} result(s) ${category ? `in "${category}"` : ''} ${query ? `for "${query}"` : ''}`}
                 </p>
             </div>
 
@@ -66,7 +67,7 @@ const SearchPage = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                     <h3>No results found</h3>
-                    <p>We couldn't find any products matching "{query}". Try checking your spelling or using differrent keywords.</p>
+                    <p>We couldn't find any products matching {category ? `category "${category}"` : ''} {query ? `and query "${query}"` : ''}. Try checking your spelling or using different keywords.</p>
                 </div>
             ) : (
                 <div className="search-grid">

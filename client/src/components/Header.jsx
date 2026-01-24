@@ -7,27 +7,6 @@ import { collection, getDocs } from 'firebase/firestore';
 import logo from "../assets/logo.png";
 import './Header.css';
 
-// Icons import section simplified
-
-// ... (Other icons: LocationIcon, CartIcon, WishlistIcon, ProfileIcon, DashboardIcon - keeping them as is, assume they are there)
-// Since I cannot match "..." without replacing them or using exact context.
-// I will target the Component `Header` definition specifically to add the ref and effect.
-// And I will target the top import separately.
-
-// WAIT, I can't do multiple disjoint edits easily in one replace block if I don't include the middle.
-// I will accept I need 2 replaces or 1 big one.
-// Let's do 1 big one for the Component Body, and one for Import?
-// Actually, `replace_file_content` supports relatively targeted replacements.
-
-// Step 1: Update Imports
-// Step 2: Update Header component body (hooks + effect + input render)
-
-// Let's try to update imports first.
-
-
-// ... (Icons remain same, I will not include them in replacement if I can target just top imports which I can't easily without large context)
-// Optimally, I will replace the imports mostly.
-
 const Logo = () => (
     <div className="header-logo">
         <img
@@ -89,9 +68,16 @@ export default function Header() {
     const userInfo = JSON.parse(localStorage.getItem('userInfo'));
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [showLocationModal, setShowLocationModal] = useState(false);
+
+    // Address State
     const [addresses, setAddresses] = useState([]);
     const [loadingAddresses, setLoadingAddresses] = useState(false);
     const [selectedAddress, setSelectedAddress] = useState(null);
+
+    // Guest Pincode State
+    const [guestPincode, setGuestPincode] = useState('');
+    const [guestPincodeError, setGuestPincodeError] = useState('');
+    const [guestPincodeLoading, setGuestPincodeLoading] = useState(false);
 
     // Search States
     const [searchTerm, setSearchTerm] = useState('');
@@ -100,6 +86,14 @@ export default function Header() {
 
     // Ref for search input
     const inputRef = useRef(null);
+
+    // Initial load of address
+    useEffect(() => {
+        const savedAddress = localStorage.getItem('selectedAddress');
+        if (savedAddress) {
+            setSelectedAddress(JSON.parse(savedAddress));
+        }
+    }, []);
 
     useEffect(() => {
         const delayDebounceFn = setTimeout(async () => {
@@ -173,6 +167,38 @@ export default function Header() {
             navigate(`/search?q=${searchTerm}`);
             setShowSuggestions(false);
         }
+    };
+
+    const handleGuestPincodeSubmit = async () => {
+        setGuestPincodeError('');
+        if (!guestPincode || !/^\d{6}$/.test(guestPincode)) {
+            setGuestPincodeError('Please enter a valid 6-digit pincode');
+            return;
+        }
+
+        setGuestPincodeLoading(true);
+        try {
+            const { data } = await axios.get(`/api/locations/check/${guestPincode}`);
+
+            if (data.deliverable) {
+                const newAddress = {
+                    city: data.city,
+                    postalCode: guestPincode,
+                    state: data.state,
+                    country: 'India', // Default
+                    isGuest: true
+                };
+                setSelectedAddress(newAddress);
+                localStorage.setItem('selectedAddress', JSON.stringify(newAddress));
+                setShowLocationModal(false);
+                setGuestPincode('');
+            } else {
+                setGuestPincodeError('Delivery not available for this pincode');
+            }
+        } catch (error) {
+            setGuestPincodeError(error.response?.data?.message || 'Error validating pincode');
+        }
+        setGuestPincodeLoading(false);
     };
 
     return (
@@ -334,9 +360,20 @@ export default function Header() {
                                     <button className="signin-btn" onClick={() => { navigate('/login'); setShowLocationModal(false); }}>Sign in to see your addresses</button>
                                     <div className="separator">or enter an Indian pincode</div>
                                     <div className="pincode-input-group">
-                                        <input type="text" className="pincode-input" placeholder="Apply Pincode" />
-                                        <button className="apply-btn">Apply</button>
+                                        <input
+                                            type="text"
+                                            className="pincode-input"
+                                            placeholder="Apply Pincode"
+                                            maxLength={6}
+                                            value={guestPincode}
+                                            onChange={(e) => setGuestPincode(e.target.value.replace(/\D/g, ''))}
+                                            onKeyPress={(e) => e.key === 'Enter' && handleGuestPincodeSubmit()}
+                                        />
+                                        <button className="apply-btn" onClick={handleGuestPincodeSubmit} disabled={guestPincodeLoading}>
+                                            {guestPincodeLoading ? 'Checking...' : 'Apply'}
+                                        </button>
                                     </div>
+                                    {guestPincodeError && <p style={{ color: 'red', fontSize: '0.85rem', marginTop: '0.5rem' }}>{guestPincodeError}</p>}
                                 </>
                             ) : (
                                 <>
@@ -369,4 +406,3 @@ export default function Header() {
         </header>
     );
 }
-

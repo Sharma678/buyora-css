@@ -12,6 +12,7 @@ const ShippingPage = () => {
     const [selectedAddressId, setSelectedAddressId] = useState(null);
     const [showAddForm, setShowAddForm] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [validating, setValidating] = useState(false);
     const [error, setError] = useState(null);
 
     // Form State
@@ -106,24 +107,47 @@ const ShippingPage = () => {
         }
     };
 
-    const handleContinue = () => {
+    const handleContinue = async () => {
         if (!selectedAddressId) {
             alert('Please select a shipping address');
             return;
         }
 
         const selectedAddr = addresses.find(addr => addr.id === selectedAddressId);
-        // Save to local storage for the Order/Payment flow compatibility
-        localStorage.setItem('shippingAddress', JSON.stringify({
-            address: selectedAddr.address,
-            city: selectedAddr.city,
-            postalCode: selectedAddr.postalCode,
-            country: selectedAddr.country,
-            // Add extra fields if needed by backend later, but existing flow uses these 4 primarily
-            // Maybe extend existing flow to use fullName/phone too?
-            // Keeping it compatible with existing ShippingPage interface
-        }));
-        navigate('/payment');
+
+        setValidating(true);
+
+        // Validate Pincode Serviceability
+        try {
+            // Check if backend service actually exists first (in case running without new backend code)
+            // But we assume full stack control here.
+            const { data } = await axios.get(`/api/locations/check/${selectedAddr.postalCode}`);
+            if (!data.deliverable) {
+                alert(`Sorry, we currently do not deliver to ${selectedAddr.postalCode}. Please choose another address.`);
+                setValidating(false);
+                return;
+            }
+
+            // Success - proceed
+            // Save to local storage for the Order/Payment flow compatibility
+            localStorage.setItem('shippingAddress', JSON.stringify({
+                address: selectedAddr.address,
+                city: selectedAddr.city,
+                postalCode: selectedAddr.postalCode,
+                country: selectedAddr.country,
+                // Add extra fields if needed by backend later, but existing flow uses these 4 primarily
+                // Maybe extend existing flow to use fullName/phone too?
+                // Keeping it compatible with existing ShippingPage interface
+            }));
+            navigate('/payment');
+
+        } catch (err) {
+            // If 404 (not found in DB) or 500
+            // Assuming strict whitelist: if not found, not deliverable.
+            alert(`Sorry, service is not available for pincode ${selectedAddr.postalCode}.`);
+            setValidating(false);
+            return;
+        }
     };
 
     if (loading) return <div className="shipping-container">Loading addresses...</div>;
@@ -177,8 +201,8 @@ const ShippingPage = () => {
                                     <button className="btn-secondary" onClick={() => setShowAddForm(true)}>+ Add Another Address</button>
                                 </div>
 
-                                <button className="shipping-btn" onClick={handleContinue}>
-                                    Continue to Payment
+                                <button className="shipping-btn" onClick={handleContinue} disabled={validating} style={{ opacity: validating ? 0.7 : 1 }}>
+                                    {validating ? 'Verifying Serviceability...' : 'Continue to Payment'}
                                 </button>
                             </>
                         )}

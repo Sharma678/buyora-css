@@ -28,8 +28,11 @@ app.use('/api/categories', require('./routes/categoryRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
 app.use('/api/content', require('./routes/contentRoutes'));
+app.use('/api/banners', require('./routes/bannerRoutes'));
 app.use('/api/cart', require('./routes/cartRoutes'));
 app.use('/api/wishlist', require('./routes/wishlistRoutes'));
+app.use('/api/locations', require('./routes/locationRoutes'));
+app.use('/api/promotions', require('./routes/promotionRoutes'));
 
 const path = require('path');
 

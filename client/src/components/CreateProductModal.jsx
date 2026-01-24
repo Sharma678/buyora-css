@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import ReactQuill from 'react-quill-new';
+import 'react-quill-new/dist/quill.snow.css';
 import './CreateProductModal.css';
 
 const CreateProductModal = ({ isOpen, onClose, onSuccess }) => {
@@ -249,12 +251,7 @@ const CreateProductModal = ({ isOpen, onClose, onSuccess }) => {
 
                             <div className="form-group full-width">
                                 <label className="form-label">Description</label>
-                                <textarea
-                                    className="form-textarea"
-                                    placeholder="Enter product description"
-                                    value={description}
-                                    onChange={(e) => setDescription(e.target.value)}
-                                ></textarea>
+                                <ReactQuill theme="snow" value={description} onChange={setDescription} style={{ height: '150px', marginBottom: '40px' }} />
                             </div>
                         </div>
                     </div>
