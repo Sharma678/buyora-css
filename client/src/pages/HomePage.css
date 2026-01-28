@@ -359,7 +359,9 @@
 
 /* --- Newsletter --- */
 .newsletter-section {
-    background-color: #21283a;
+    background: #c94b4b;
+    background: -webkit-linear-gradient(to right, #4b134f, #c94b4b);
+    background: linear-gradient(to right, #4b134f, #c94b4b);
     color: white;
     padding: 4rem 2rem;
     border-radius: 1rem;
@@ -373,7 +375,8 @@
 }
 
 .newsletter-title {
-    color: #4abdb8;
+    color: #cbd5e1;
+    font-family: cursive;
     font-size: 2rem;
     font-weight: 800;
     margin-bottom: 1rem;

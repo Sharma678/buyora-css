@@ -46,7 +46,7 @@
 }
 
 .footer-link:hover {
-    color: #812fe7;
+    color: var(--primary-hover);
     text-decoration: underline;
 }
 
@@ -74,20 +74,19 @@
 .social-icon {
     width: 36px;
     height: 36px;
-    background-color: #88b0b0;
-    /* Matching the greenish-blue in the image */
+    background-color: var(--primary-color);
     color: white;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 4px;
-    /* Slightly rounded, or 0 for square */
     text-decoration: none;
     transition: background-color 0.2s;
 }
 
 .social-icon:hover {
-    background-color: #6a8f8f;
+    background-color: var(--primary-hover);
+    color: white;
 }
 
 .copyright {

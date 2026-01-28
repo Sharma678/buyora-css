@@ -12,11 +12,8 @@ const CartPage = () => {
     const [userInfo] = useState(JSON.parse(localStorage.getItem('userInfo')));
 
     // Promotion State
+    // Promotion State
     const [activePromotions, setActivePromotions] = useState([]);
-    const [couponCode, setCouponCode] = useState('');
-    const [appliedCoupon, setAppliedCoupon] = useState(null);
-    const [couponError, setCouponError] = useState('');
-    const [couponLoading, setCouponLoading] = useState(false);
 
     const fetchCartAndPromos = async () => {
         try {
@@ -44,11 +41,6 @@ const CartPage = () => {
 
     useEffect(() => {
         fetchCartAndPromos();
-        const stored = JSON.parse(localStorage.getItem('appliedCoupon'));
-        if (stored) {
-            setAppliedCoupon(stored);
-            setCouponCode(stored.code);
-        }
     }, [userInfo]);
 
     const removeFromCartHandler = async (id) => {
@@ -86,9 +78,9 @@ const CartPage = () => {
 
         const userInfo = JSON.parse(localStorage.getItem('userInfo'));
         if (userInfo) {
-            navigate('/shipping'); // Need to create this
+            navigate('/placeorder');
         } else {
-            navigate('/login?redirect=shipping');
+            navigate('/login?redirect=placeorder');
         }
     };
 
@@ -113,42 +105,6 @@ const CartPage = () => {
         }
     };
 
-    const applyCouponHandler = async () => {
-        if (!couponCode.trim()) return;
-        setCouponLoading(true);
-        setCouponError('');
-        try {
-            // Calculate current subtotal to send to backend for validation
-            const currentCalculatedItems = cartItems.map(item => {
-                const mockProduct = { _id: item.product, price: item.price, category: item.category };
-                const discountInfo = calculateProductPrice(mockProduct, activePromotions);
-                return { ...item, ...discountInfo };
-            });
-            const currentSubtotal = currentCalculatedItems.reduce((acc, item) => acc + item.qty * item.finalPrice, 0);
-
-            const { data } = await axios.post('/api/promotions/validate', {
-                code: couponCode,
-                cartTotal: currentSubtotal,
-                cartItems: currentCalculatedItems
-            });
-            setAppliedCoupon(data);
-            localStorage.setItem('appliedCoupon', JSON.stringify(data));
-            setCouponLoading(false);
-        } catch (err) {
-            setCouponError(err.response?.data?.message || 'Invalid coupon');
-            setAppliedCoupon(null);
-            localStorage.removeItem('appliedCoupon');
-            setCouponLoading(false);
-        }
-    };
-
-    const removeCouponHandler = () => {
-        setAppliedCoupon(null);
-        setCouponCode('');
-        setCouponError('');
-        localStorage.removeItem('appliedCoupon');
-    };
-
     // Calculation Engine
     const calculatedItems = cartItems.map(item => {
         // Construct minimal product object for utility
@@ -161,16 +117,7 @@ const CartPage = () => {
     const originalSubtotal = calculatedItems.reduce((acc, item) => acc + item.qty * (item.price || item.finalPrice), 0);
     const autoDiscountTotal = originalSubtotal - subtotal;
 
-    let couponDiscount = 0;
-    if (appliedCoupon) {
-        if (appliedCoupon.type === 'percentage') {
-            couponDiscount = subtotal * (appliedCoupon.value / 100);
-        } else {
-            couponDiscount = appliedCoupon.value;
-        }
-    }
-
-    const finalTotal = Math.max(0, subtotal - couponDiscount);
+    const finalTotal = Math.max(0, subtotal);
 
     if (loading) return <div className="loading-cart">Loading Cart...</div>;
 
@@ -283,36 +230,7 @@ const CartPage = () => {
                             </div>
                         )}
 
-                        {/* Coupon Section */}
-                        <div className="coupon-section" style={{ margin: '1rem 0', padding: '1rem 0', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9' }}>
-                            {!appliedCoupon ? (
-                                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                                    <input
-                                        type="text"
-                                        placeholder="Promo Code"
-                                        value={couponCode}
-                                        onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                                        style={{ flex: 1, padding: '0.5rem', border: '1px solid #cbd5e1', borderRadius: '0.375rem' }}
-                                    />
-                                    <button onClick={applyCouponHandler} disabled={couponLoading} style={{ padding: '0.5rem 1rem', background: '#0f172a', color: 'white', border: 'none', borderRadius: '0.375rem', cursor: 'pointer' }}>
-                                        {couponLoading ? '...' : 'Apply'}
-                                    </button>
-                                </div>
-                            ) : (
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#dcfce7', padding: '0.5rem', borderRadius: '0.375rem', color: '#166534' }}>
-                                    <span style={{ fontWeight: '600' }}>Code: {appliedCoupon.code}</span>
-                                    <button onClick={removeCouponHandler} style={{ background: 'transparent', border: 'none', color: '#ef4444', cursor: 'pointer', fontWeight: 'bold' }}>✕</button>
-                                </div>
-                            )}
-                            {couponError && <div style={{ color: '#ef4444', fontSize: '0.85rem', marginTop: '0.5rem' }}>{couponError}</div>}
-                        </div>
 
-                        {appliedCoupon && (
-                            <div className="summary-row" style={{ color: '#16a34a' }}>
-                                <span>Coupon ({appliedCoupon.code})</span>
-                                <span>- {formatPrice(couponDiscount)}</span>
-                            </div>
-                        )}
 
                         <div className="summary-total">
                             <span>Total</span>

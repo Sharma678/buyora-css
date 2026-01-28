@@ -394,6 +394,7 @@ const ProductPage = () => {
                                 key={p._id}
                                 product={p}
                                 initialIsWishlisted={wishlistIds.includes(p._id)}
+                                activePromotions={activePromotions}
                             />
                         ))}
                     </div>

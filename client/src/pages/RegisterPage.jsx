@@ -11,6 +11,7 @@ const RegisterPage = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [agreedToTerms, setAgreedToTerms] = useState(false);
     const [error, setError] = useState(null);
 
     const location = useLocation();
@@ -28,8 +29,15 @@ const RegisterPage = () => {
 
     const submitHandler = async (e) => {
         e.preventDefault();
+        setError(null);
+
         if (password !== confirmPassword) {
             setError('Passwords do not match');
+            return;
+        }
+
+        if (!agreedToTerms) {
+            setError('Please agree to the Terms & Conditions');
             return;
         }
 
@@ -128,6 +136,20 @@ const RegisterPage = () => {
                                 onChange={(e) => setConfirmPassword(e.target.value)}
                                 required
                             />
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginBottom: '1.5rem' }}>
+                            <input
+                                id="terms"
+                                type="checkbox"
+                                checked={agreedToTerms}
+                                onChange={(e) => setAgreedToTerms(e.target.checked)}
+                                style={{ width: '18px', height: '18px', cursor: 'pointer', margin: 0, marginRight: '8px' }}
+                                required
+                            />
+                            <label htmlFor="terms" style={{ fontSize: '0.9rem', color: '#4b5563', cursor: 'pointer', margin: 0, lineHeight: '1' }}>
+                                I agree to the <Link to="/page/terms-conditions" style={{ color: '#2563eb', textDecoration: 'none' }}>Terms & Conditions</Link>
+                            </label>
                         </div>
 
                         <button type="submit" className="register-submit-btn">

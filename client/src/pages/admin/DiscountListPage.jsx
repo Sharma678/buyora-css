@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import axios from 'axios';
 import DiscountModal from '../../components/admin/DiscountModal'; // Ensure path correct
 
 const DiscountListPage = () => {
-    const location = useLocation();
-    const isCouponPage = location.pathname.includes('coupons');
-
     const [promotions, setPromotions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -57,19 +53,12 @@ const DiscountListPage = () => {
         setIsModalOpen(true);
     };
 
-    // Filter based on page context
-    const filteredPromotions = promotions.filter(p => {
-        return isCouponPage ? !!p.code : !p.code;
-    });
-
     if (loading) return <div style={{ padding: '2rem', color: '#64748b' }}>Loading promotions...</div>;
 
     return (
         <div className="container" style={{ padding: '2rem', maxWidth: '100%' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
-                <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a' }}>
-                    {isCouponPage ? 'Coupon Management' : 'Discount Management'}
-                </h1>
+                <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a' }}>Discounts & Coupons</h1>
                 <button onClick={openCreate} className="btn" style={{
                     backgroundColor: '#7c3aed',
                     color: 'white',
@@ -82,7 +71,7 @@ const DiscountListPage = () => {
                     alignItems: 'center',
                     gap: '0.5rem'
                 }}>
-                    <i className="fas fa-plus"></i> Create New {isCouponPage ? 'Coupon' : 'Discount'}
+                    <i className="fas fa-plus"></i> Create New
                 </button>
             </div>
 
@@ -100,7 +89,7 @@ const DiscountListPage = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {filteredPromotions.map(promo => (
+                        {promotions.map(promo => (
                             <tr key={promo._id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                                 <td style={{ padding: '1rem', fontWeight: '500', color: '#0f172a' }}>{promo.name}</td>
                                 <td style={{ padding: '1rem', color: '#475569' }}>
@@ -136,7 +125,7 @@ const DiscountListPage = () => {
                         ))}
                     </tbody>
                 </table>
-                {filteredPromotions.length === 0 && <div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>No {isCouponPage ? 'coupons' : 'discounts'} found.</div>}
+                {promotions.length === 0 && <div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>No promotions found.</div>}
             </div>
 
             <DiscountModal
@@ -144,7 +133,6 @@ const DiscountListPage = () => {
                 onClose={() => setIsModalOpen(false)}
                 onSuccess={fetchPromotions}
                 discountToEdit={promoToEdit}
-                defaultIsCoupon={isCouponPage}
             />
         </div>
     );

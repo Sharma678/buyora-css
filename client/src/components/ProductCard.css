@@ -14,18 +14,17 @@
 }
 
 .product-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px -3px rgba(124, 58, 237, 0.15);
+    border-color: #ddd6fe;
 }
 
 /* Image Area */
 .card-image-container {
     background-color: #f3f4f6;
-    /* Gray-100 placeholder-like bg */
     border-radius: 1rem;
     position: relative;
     padding-bottom: 75%;
-    /* Aspect ratio 4:3 or similar */
     overflow: hidden;
     margin-bottom: 1rem;
     display: flex;
@@ -40,7 +39,6 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
-    /* Contain to show full shoe/product */
     transition: transform 0.5s ease;
     padding: 1rem;
 }
@@ -79,18 +77,17 @@
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     color: #cbd5e1;
-    /* Default gray heart */
     transition: all 0.2s;
     z-index: 2;
 }
 
 .wishlist-btn:hover {
     transform: scale(1.1);
-    color: #ef4444;
+    color: var(--primary-hover);
 }
 
 .wishlist-btn.active {
-    color: #ef4444;
+    color: var(--primary-hover);
 }
 
 /* Dots */
@@ -114,8 +111,7 @@
 }
 
 .dot.active {
-    background-color: #10b981;
-    /* Green active dot like reference */
+    background-color: #21283a;
     transform: scale(1.2);
 }
 
@@ -130,7 +126,6 @@
     font-size: 0.85rem;
     font-weight: 600;
     color: #10b981;
-    /* Green/Teal brand color */
     margin-bottom: 0.25rem;
     text-transform: uppercase;
     letter-spacing: 0.025em;
@@ -163,13 +158,11 @@
 /* Action Button */
 .btn-buy-now {
     width: 100%;
-    background-color: #1e293b;
-    /* Dark Slate / Blackish */
+    background-color: var(--primary-color);
     color: white;
     border: none;
     padding: 0.75rem;
     border-radius: 9999px;
-    /* Pill shape */
     font-weight: 600;
     font-size: 0.95rem;
     cursor: pointer;
@@ -178,7 +171,7 @@
 }
 
 .btn-buy-now:hover {
-    background-color: #0f172a;
+    background-color: var(--primary-hover);
     transform: translateY(-1px);
 }
 

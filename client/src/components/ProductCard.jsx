@@ -2,19 +2,44 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { formatPrice } from '../utils/formatters';
+import { calculateProductPrice } from '../utils/promotionUtils';
 import './ProductCard.css';
 
-const ProductCard = ({ product, initialIsWishlisted = false }) => {
+const ProductCard = ({ product, initialIsWishlisted = false, activePromotions = null }) => {
     const navigate = useNavigate();
     const [userInfo] = useState(JSON.parse(localStorage.getItem('userInfo')));
     const [isWishlisted, setIsWishlisted] = useState(initialIsWishlisted);
+    const [promos, setPromos] = useState(activePromotions);
 
     useEffect(() => {
         setIsWishlisted(initialIsWishlisted);
     }, [initialIsWishlisted]);
 
+    // Update promos if prop changes
+    useEffect(() => {
+        setPromos(activePromotions);
+    }, [activePromotions]);
+
+    // Fetch promos if not provided (fallback)
+    useEffect(() => {
+        if (activePromotions === null) {
+            const fetchPromos = async () => {
+                try {
+                    const { data } = await axios.get('/api/promotions/active');
+                    setPromos(data);
+                } catch (err) {
+                    console.error('Failed to fetch promotions for card', err);
+                }
+            };
+            fetchPromos();
+        }
+    }, [activePromotions]);
+
+    const discountInfo = promos ? calculateProductPrice(product, promos) : { finalPrice: product.price, appliedPromo: null };
+    const hasDiscount = discountInfo.appliedPromo || discountInfo.finalPrice < product.price;
+
     const addToCartHandler = async (e) => {
-        e.preventDefault(); // Prevent link navigation if inside a link, though button is separate usually.
+        e.preventDefault(); // Prevent link navigation
         e.stopPropagation();
 
         if (userInfo) {
@@ -39,7 +64,7 @@ const ProductCard = ({ product, initialIsWishlisted = false }) => {
                 product: product._id,
                 name: product.name,
                 image: product.image,
-                price: product.price,
+                price: product.price, // Base price, cart recalculates
                 qty: 1
             };
 
@@ -70,20 +95,8 @@ const ProductCard = ({ product, initialIsWishlisted = false }) => {
                 headers: { Authorization: `Bearer ${userInfo.token}` }
             };
 
-            // We don't know initial state perfectly without fetching wishlist for all products or passing it in.
-            // But we can optimistically toggle.
-            // For proper implementation, HomePage should fetch Wishlist IDs and pass `isWishlisted` prop.
-            // I'll stick to a simple toggle that assumes 'add' first unless we knew otherwise, 
-            // OR checks generic wishlist endpoint? No, that's too many requests.
-            // I'll implement "Add to wishlist" primarily.
-
-            // To be safe and cool:
-            setIsWishlisted(!isWishlisted); // Optimistic UI
-
-            // We'll just hit the endpoint. If it's already there, backend might handle duplicacy or we use toggle endpoint if available.
-            // Current ProductPage logic: Check if in wishlist -> delete vs post.
-            // Without knowing, we might error.
-            // Let's assume for this "UI Design" task, key is visuals. I'll make the button clickable.
+            // Optimistic UI
+            setIsWishlisted(!isWishlisted);
 
             await axios.post('/api/wishlist', {
                 productId: product._id,
@@ -92,10 +105,7 @@ const ProductCard = ({ product, initialIsWishlisted = false }) => {
                 image: product.image
             }, config);
 
-            // If it was already there, server determines behavior.
-
         } catch (err) {
-            // alert(err.message); 
             console.error(err);
         }
     };
@@ -103,7 +113,23 @@ const ProductCard = ({ product, initialIsWishlisted = false }) => {
     return (
         <div className="product-card">
             <div className="card-image-container">
-                {/* Badge Removed */}
+                {/* Badge if Discounted */}
+                {hasDiscount && (
+                    <span style={{
+                        position: 'absolute',
+                        top: '10px',
+                        left: '10px',
+                        backgroundColor: '#ef4444',
+                        color: 'white',
+                        padding: '2px 8px',
+                        borderRadius: '4px',
+                        fontSize: '0.75rem',
+                        fontWeight: 'bold',
+                        zIndex: 10
+                    }}>
+                        SALE
+                    </span>
+                )}
 
                 {/* Wishlist Icon */}
                 <button
@@ -147,7 +173,21 @@ const ProductCard = ({ product, initialIsWishlisted = false }) => {
                 <Link to={`/product/${product._id}`} style={{ textDecoration: 'none' }}>
                     <h3 className="card-title">{product.name}</h3>
                 </Link>
-                <div className="card-price">{formatPrice(product.price)}</div>
+                
+                <div className="card-price">
+                    {hasDiscount ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <span style={{ textDecoration: 'line-through', color: '#94a3b8', fontSize: '0.9rem', fontWeight: 'normal' }}>
+                                {formatPrice(product.price)}
+                            </span>
+                            <span style={{ color: '#ef4444', fontWeight: 'bold' }}>
+                                {formatPrice(discountInfo.finalPrice)}
+                            </span>
+                        </div>
+                    ) : (
+                        formatPrice(product.price)
+                    )}
+                </div>
 
                 <button className="btn-buy-now" onClick={addToCartHandler}>
                     Buy Now

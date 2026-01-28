@@ -17,6 +17,7 @@ const populateCartItems = async (items) => {
                 name: productData.name,
                 image: productData.image,
                 price: productData.price,
+                category: productData.category, // Added for promotion calculation
                 countInStock: productData.countInStock,
                 qty: item.qty
             });

@@ -1,23 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --primary-color: #7c3aed;
-  /* Violet */
-  --primary-hover: #6d28d9;
-  /* Darker Violet */
+  --primary-color: #db163a;
+  --primary-hover: #c00e2f;
   --secondary-color: #64748b;
-  /* Slate 500 */
-  --accent-color: #4abdb8;
-  /* Teal */
+  --accent-color: #8c00ff;
   --dark-bg: #21283a;
-  /* Dark Blue */
   --bg-color: #f8fafc;
-  /* Slate 50 */
   --text-color: #0f172a;
-  /* Slate 900 */
   --card-bg: #ffffff;
   --border-color: #e2e8f0;
-  --success-color: #10b981;
+  --success-color: #0c37f7;
   --danger-color: #ef4444;
 
   --font-family: 'Inter', sans-serif;
@@ -48,7 +41,6 @@ h4,
 h5,
 h6 {
   color: #0f172a;
-  /* Slate 900 */
   margin-top: 0;
 }
 
@@ -60,10 +52,8 @@ a {
 
 a:hover {
   color: var(--primary-hover);
-  /* Darker Green */
 }
 
-/* Utilities */
 .container {
   max-width: 1200px;
   margin: 0 auto;

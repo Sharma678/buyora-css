@@ -43,6 +43,7 @@
 }
 
 .continue-shopping-btn:hover {
+    color: white;
     background-color: var(--primary-hover);
     transform: translateY(-2px);
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -210,8 +211,7 @@
 }
 
 .delete-icon-btn:hover {
-    color: #ef4444;
-    /* Red hover */
+    color: var(--primary-hover);
     background-color: #fef2f2;
 }
 
@@ -229,7 +229,6 @@
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
     position: sticky;
     top: 6rem;
-    /* below sticky header if any */
 }
 
 .summary-title {
