@@ -142,7 +142,7 @@ const ContentListPage = () => {
                         </button>
                     )}
                     <button className="btn" onClick={createHandler} style={{
-                        backgroundColor: '#7c3aed', color: 'white', fontWeight: '600', padding: '0.75rem 1.5rem', borderRadius: '0.5rem', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem'
+                        backgroundColor: '#216225', color: 'white', fontWeight: '600', padding: '0.75rem 1.5rem', borderRadius: '0.5rem', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem'
                     }}>
                         <i className="fas fa-plus"></i> Add Section
                     </button>

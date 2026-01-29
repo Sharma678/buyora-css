@@ -88,7 +88,7 @@ const ContentEditPage = () => {
             case 'banner_promo':
             case 'banner_offer':
                 return (
-                    <div style={{ padding: '1rem', backgroundColor: '#e0e7ff', borderRadius: '0.5rem', color: '#3730a3' }}>
+                    <div style={{ padding: '1rem', backgroundColor: '#e0e7ff', borderRadius: '0.5rem', color: '#247129' }}>
                         <p style={{ margin: 0 }}>
                             <i className="fas fa-info-circle"></i> This section automatically displays active banners of type <b>{type}</b>.
                             <br />

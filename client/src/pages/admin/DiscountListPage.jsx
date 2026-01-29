@@ -60,7 +60,7 @@ const DiscountListPage = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                 <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a' }}>Discounts & Coupons</h1>
                 <button onClick={openCreate} className="btn" style={{
-                    backgroundColor: '#7c3aed',
+                    backgroundColor: '#166f32',
                     color: 'white',
                     border: 'none',
                     padding: '0.6rem 1rem',

@@ -3,25 +3,36 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
-// Firebase init is handled in config/firebase.js and lazily imported or used in controllers.
 require('./config/firebase');
 
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const userRoutes = require('./routes/userRoutes');
+const productRoutes = require('./routes/productRoutes');
+const orderRoutes = require('./routes/orderRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+const contentRoutes = require('./routes/contentRoutes');
+const cartRoutes = require('./routes/cartRoutes');
+const wishlistRoutes = require('./routes/wishlistRoutes');
 
 dotenv.config();
 
 const app = express();
 
+if (process.env.NODE_ENV === 'development') {
+    app.use(morgan('dev'));
+}
+
 app.use(express.json());
 app.use(cors());
 app.use(helmet());
-app.use(morgan('dev'));
 
 app.get('/', (req, res) => {
     res.send('API is running (Firebase Mode)...');
 });
 
+// Routes
+app.use('/api/products', productRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/categories', require('./routes/categoryRoutes'));

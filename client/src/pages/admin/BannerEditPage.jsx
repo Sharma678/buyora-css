@@ -165,7 +165,7 @@ const BannerEditPage = () => {
                 </div>
 
                 <button type="submit" disabled={loading} style={{
-                    width: '100%', padding: '1rem', backgroundColor: '#7c3aed', color: 'white', border: 'none', borderRadius: '0.5rem',
+                    width: '100%', padding: '1rem', backgroundColor: '#3aeda8', color: 'white', border: 'none', borderRadius: '0.5rem',
                     fontWeight: '700', fontSize: '1rem', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1
                 }}>
                     {loading ? 'Saving...' : (isEdit ? 'Update Banner' : 'Create Banner')}

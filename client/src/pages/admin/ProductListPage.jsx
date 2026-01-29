@@ -167,7 +167,7 @@ const ProductListPage = () => {
                         <i className="fas fa-upload"></i> Bulk Upload
                     </Link>
                     <button className="btn" onClick={() => setIsCreateModalOpen(true)} style={{
-                        backgroundColor: '#7c3aed',
+                        backgroundColor: '#28542c',
                         color: 'white',
                         border: 'none',
                         display: 'flex',

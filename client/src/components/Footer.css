@@ -1,7 +1,7 @@
 .footer {
-    background-color: white;
+    background-color: #ecfdf5; /* light green background */
     padding: 3rem 1rem;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid #bbf7d0;
     margin-top: auto;
 }
 
@@ -30,15 +30,17 @@
     flex-direction: column;
 }
 
-.footer-title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #111;
-    margin-bottom: 1.25rem;
+.footer-title::after {
+    content: "";
+    width: 32px;
+    height: 3px;
+    background-color: var(--primary-color);
+    margin-top: 6px;
+    border-radius: 2px;
 }
 
 .footer-link {
-    color: #555;
+    color: #065f46; /* dark green text */
     text-decoration: none;
     margin-bottom: 0.75rem;
     font-size: 0.95rem;
@@ -53,14 +55,14 @@
 .contact-section h4 {
     font-size: 1.1rem;
     font-weight: 600;
-    color: #111;
+    color: var(--primary-color);
     margin-bottom: 1rem;
     margin-top: 0;
 }
 
 .contact-info {
     font-size: 0.95rem;
-    color: #555;
+    color: #065f46;
     margin-bottom: 0.5rem;
     line-height: 1.5;
 }
@@ -79,21 +81,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 4px;
+    border-radius: 6px;
     text-decoration: none;
-    transition: background-color 0.2s;
+    transition: all 0.25s ease;
 }
 
 .social-icon:hover {
     background-color: var(--primary-hover);
-    color: white;
+    transform: translateY(-2px);
 }
 
 .copyright {
     text-align: center;
     margin-top: 3rem;
     padding-top: 1.5rem;
-    border-top: 1px solid #eee;
-    color: #777;
+    border-top: 1px solid #bbf7d0;
+    color: #047857;
     font-size: 0.9rem;
 }

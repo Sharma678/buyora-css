@@ -22,14 +22,14 @@
 .profile-sidebar {
     background: white;
     border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     overflow: hidden;
     height: fit-content;
 }
 
 .profile-user-info {
     padding: 1.5rem;
-    background: linear-gradient(to right, #232f3e, #37475a);
+    background: linear-gradient(to right, #14532d, #22c55e);
     color: white;
 }
 
@@ -41,7 +41,7 @@
 
 .profile-user-email {
     font-size: 0.9rem;
-    opacity: 0.8;
+    opacity: 0.9;
 }
 
 .profile-nav {
@@ -59,19 +59,19 @@
     text-align: left;
     cursor: pointer;
     font-size: 0.95rem;
-    color: #374151;
+    color: #14532d;
     transition: background-color 0.2s;
 }
 
 .profile-nav-item:hover {
-    background-color: #f3f4f6;
+    background-color: #ecfdf5;
 }
 
 .profile-nav-item.active {
-    background-color: #eff6ff;
-    color: #2563eb;
-    border-left: 3px solid #2563eb;
-    font-weight: 500;
+    background-color: #dcfce7;
+    color: #166534;
+    border-left: 3px solid #22c55e;
+    font-weight: 600;
 }
 
 /* Content Area */
@@ -79,17 +79,17 @@
     background: white;
     padding: 2rem;
     border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     min-height: 500px;
 }
 
 .section-title {
     font-size: 1.5rem;
     font-weight: 600;
-    color: #111;
+    color: #14532d;
     margin-bottom: 1.5rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #bbf7d0;
 }
 
 /* Forms */
@@ -100,52 +100,54 @@
 .form-label {
     display: block;
     font-size: 0.9rem;
-    font-weight: 500;
-    color: #374151;
+    font-weight: 600;
+    color: #166534;
     margin-bottom: 0.5rem;
 }
 
 .form-input {
     width: 100%;
     padding: 0.625rem;
-    border: 1px solid #d1d5db;
+    border: 1px solid #bbf7d0;
     border-radius: 6px;
     font-size: 0.95rem;
     transition: border-color 0.2s;
+    background-color: #f0fdf4;
 }
 
 .form-input:focus {
     outline: none;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    border-color: #22c55e;
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
 }
 
 .form-input:disabled {
-    background-color: #f3f4f6;
+    background-color: #ecfdf5;
     cursor: not-allowed;
 }
 
 /* Buttons */
 .btn-primary {
-    background-color: #ffd814;
-    color: #111;
-    border: 1px solid #fcd200;
+    background-color: #22c55e;
+    color: white;
+    border: none;
     padding: 0.625rem 1.25rem;
     border-radius: 6px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.2s;
     font-size: 0.9rem;
 }
 
 .btn-primary:hover {
-    background-color: #f7ca00;
+    background-color: #16a34a;
 }
 
 .btn-secondary {
     background-color: white;
-    color: #111;
-    border: 1px solid #d1d5db;
+    color: #14532d;
+    border: 1px solid #bbf7d0;
     padding: 0.625rem 1.25rem;
     border-radius: 6px;
     cursor: pointer;
@@ -153,14 +155,13 @@
 }
 
 .btn-secondary:hover {
-    background-color: #f9fafb;
-    border-color: #9ca3af;
+    background-color: #ecfdf5;
 }
 
 .btn-danger {
     background-color: white;
-    color: #ef4444;
-    border: 1px solid #ef4444;
+    color: #dc2626;
+    border: 1px solid #dc2626;
     padding: 0.5rem 1rem;
     border-radius: 6px;
     cursor: pointer;
@@ -173,7 +174,7 @@
 
 /* Orders List */
 .order-item {
-    border: 1px solid #e5e7eb;
+    border: 1px solid #bbf7d0;
     border-radius: 8px;
     padding: 1.5rem;
     margin-bottom: 1rem;
@@ -190,41 +191,41 @@
 
 .order-info div {
     font-size: 0.85rem;
-    color: #6b7280;
+    color: #4d7c0f;
     margin-bottom: 0.25rem;
 }
 
 .order-id {
     font-weight: 600;
-    color: #111;
+    color: #14532d;
 }
 
 .order-status {
     padding: 0.25rem 0.75rem;
     border-radius: 9999px;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 700;
     text-transform: uppercase;
 }
 
 .status-placed {
-    background-color: #dbeafe;
-    color: #1e40af;
+    background-color: #dcfce7;
+    color: #166534;
 }
 
 .status-confirmed {
-    background-color: #fef3c7;
-    color: #92400e;
+    background-color: #bbf7d0;
+    color: #14532d;
 }
 
 .status-shipped {
-    background-color: #e0e7ff;
-    color: #3730a3;
+    background-color: #86efac;
+    color: #14532d;
 }
 
 .status-delivered {
-    background-color: #dcfce7;
-    color: #166534;
+    background-color: #22c55e;
+    color: white;
 }
 
 .status-cancelled {
@@ -240,7 +241,7 @@
 }
 
 .address-card {
-    border: 1px solid #e5e7eb;
+    border: 1px solid #bbf7d0;
     border-radius: 8px;
     padding: 1.25rem;
     position: relative;
@@ -248,12 +249,12 @@
 }
 
 .address-card:hover {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 6px -1px rgba(34, 197, 94, 0.25);
 }
 
 .address-card.default {
-    border-color: #ffd814;
-    background-color: #fffbeb;
+    border-color: #22c55e;
+    background-color: #f0fdf4;
 }
 
 .default-badge {
@@ -261,9 +262,9 @@
     top: 1rem;
     right: 1rem;
     font-size: 0.75rem;
-    color: #b45309;
-    font-weight: 600;
-    background: #fef3c7;
+    color: #166534;
+    font-weight: 700;
+    background: #dcfce7;
     padding: 0.25rem 0.5rem;
     border-radius: 4px;
 }

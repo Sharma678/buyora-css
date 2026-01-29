@@ -1,24 +1,30 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --primary-color: #db163a;
-  --primary-hover: #c00e2f;
-  --secondary-color: #64748b;
-  --accent-color: #8c00ff;
-  --dark-bg: #21283a;
-  --bg-color: #f8fafc;
-  --text-color: #0f172a;
+  --primary-color: #166534;     /* deep green */
+  --primary-hover: #14532d;
+  --secondary-color: #365314;
+  --accent-color: #22c55e;
+
+  --dark-bg: #052e16;
+  --bg-color: #ecfdf5;
+
+  --text-color: #052e16;
   --card-bg: #ffffff;
-  --border-color: #e2e8f0;
-  --success-color: #0c37f7;
+  --border-color: #bbf7d0;
+
+  --success-color: #16a34a;
   --danger-color: #ef4444;
 
   --font-family: 'Inter', sans-serif;
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-sm: 0 1px 2px 0 rgb(22 101 52 / 0.15);
+  --shadow-md: 0 4px 6px -1px rgb(22 101 52 / 0.2),
+               0 2px 4px -2px rgb(22 101 52 / 0.2);
+  --shadow-lg: 0 10px 15px -3px rgb(22 101 52 / 0.25),
+               0 4px 6px -4px rgb(22 101 52 / 0.25);
 }
+
 
 body {
   margin: 0;
@@ -72,7 +78,7 @@ a:hover {
 
 .btn-primary {
   background-color: var(--primary-color);
-  color: white;
+  color: rgb(56, 115, 58);
 }
 
 .btn-primary:hover {

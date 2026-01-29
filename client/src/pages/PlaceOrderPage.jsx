@@ -203,20 +203,7 @@ const PlaceOrderPage = () => {
     };
 
     const placeOrderHandler = async () => {
-        if (!selectedAddressId) {
-            alert("Please select a shipping address");
-            return;
-        }
-
-        setOrderLoading(true);
-
         try {
-            // Find full address object
-            const selectedAddr = addresses.find(a => a.id === selectedAddressId);
-            if (!selectedAddr) throw new Error("Invalid address selected");
-
-            // Optional: Pincode Check again here? Or assume valid if allowed to select.
-
             const config = {
                 headers: {
                     'Content-Type': 'application/json',

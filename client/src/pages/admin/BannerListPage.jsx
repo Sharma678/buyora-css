@@ -67,7 +67,7 @@ const BannerListPage = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                 <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a', margin: 0 }}>Banner Manager</h1>
                 <Link to="/admin/banner/create" className="btn" style={{
-                    backgroundColor: '#7c3aed',
+                    backgroundColor: '#1f7231',
                     color: 'white',
                     display: 'flex',
                     alignItems: 'center',

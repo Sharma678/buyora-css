@@ -2,13 +2,16 @@
 /* ... Previous CSS ... */
 
 .header-root {
-    background-color: white;
-    border-bottom: 1px solid #f3f4f6;
+    background: linear-gradient(
+        135deg,
+        #22c55e 0%,   /* fresh green */
+        #15803d 100%  /* deep green */
+    );
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     position: sticky;
     top: 0;
     z-index: 20;
 }
-
 .header-container {
     max-width: 80rem;
     margin: 0 auto;
@@ -39,7 +42,7 @@
     align-items: center;
     gap: 0.5rem;
     font-weight: 600;
-    color: #0e2243;
+      color: #ffffff;
     text-decoration: none;
 }
 
@@ -68,7 +71,7 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        color: #4b5563;
+        color: #ecfdf5;;
         font-size: 0.875rem;
     }
 }
@@ -81,6 +84,7 @@
 .delivery-location {
     font-weight: 500;
     line-height: 1.2;
+   
 }
 
 .header-search-container {
@@ -98,7 +102,7 @@
 .search-input-group {
     display: flex;
     align-items: center;
-    background-color: #f3f4f6;
+    background-color: rgba(255, 255, 255, 0.9);
     border: 2px solid transparent;
     border-radius: 9999px;
     padding: 0.35rem 0.5rem 0.35rem 1.25rem;
@@ -107,9 +111,9 @@
 }
 
 .search-input-group:focus-within {
-    background-color: #fff;
+    background-color:#86efac;
     border-color: #1e293b;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
 }
 
 .search-icon-wrapper {
@@ -140,7 +144,7 @@
 }
 
 .search-submit-btn {
-    background-color: var(--primary-color);
+    background-color:  #166534;
     color: white;
     border: none;
     padding: 0.5rem 1.5rem;
@@ -153,7 +157,7 @@
 }
 
 .search-submit-btn:hover {
-    background-color: var(--primary-hover);
+    background-color: #14532d;
 }
 
 /* Suggestions Dropdown */
@@ -212,11 +216,11 @@
     background: none;
     border: none;
     text-decoration: none;
-    color: inherit;
+    color:#ecfdf5;
 }
 
 .header-action-btn:hover {
-    background-color: #f3f4f6;
+    background-color: rgba(255, 255, 255, 0.15);
 }
 
 .header-action-btn:focus {
@@ -225,7 +229,7 @@
 
 .action-label {
     font-size: 0.75rem;
-    color: #374151;
+    color:var(--header-muted);
 }
 
 .show-sm-flex {
@@ -277,7 +281,8 @@
 }
 
 .dropdown-item:hover {
-    background-color: #f3f4f6;
+    background-color: #dcfce7;
+    color: #14532d;
 }
 
 /* Location Modal Styles */
@@ -310,7 +315,11 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 1rem;
-    background-color: #f0f2f5;
+     background: linear-gradient(
+        to right,
+        #22c55e,
+        #15803d
+    );
     margin: -1.5rem -1.5rem 1rem -1.5rem;
     padding: 1rem 1.5rem;
     border-top-left-radius: 8px;
@@ -321,7 +330,7 @@
 .modal-title {
     font-size: 1rem;
     font-weight: 700;
-    color: #111;
+   color: #ffffff;;
 }
 
 .close-btn {
@@ -342,7 +351,7 @@
 }
 
 .signin-btn {
-    background-color: var(--primary-color);
+    background-color: #16a34a;
     color: white;
     width: 100%;
     padding: 0.5rem;
@@ -355,7 +364,7 @@
 }
 
 .signin-btn:hover {
-    background-color: var(--primary-hover);
+     background-color: #15803d;
 }
 
 .separator {

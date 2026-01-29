@@ -120,7 +120,7 @@ const SiteSettingsPage = () => {
                             onClick={() => handleTabClick(slug)}
                             style={{
                                 padding: '0.75rem 1.5rem',
-                                backgroundColor: activeSection === slug ? '#7c3aed' : 'white',
+                                backgroundColor: activeSection === slug ? '#32fc50' : 'white',
                                 color: activeSection === slug ? 'white' : '#475569',
                                 border: '1px solid #e2e8f0',
                                 borderRadius: '0.5rem',
@@ -154,7 +154,7 @@ const SiteSettingsPage = () => {
                             disabled={loading}
                             style={{
                                 padding: '0.75rem 2rem',
-                                backgroundColor: '#7c3aed',
+                                backgroundColor: '#13402d',
                                 color: 'white',
                                 border: 'none',
                                 borderRadius: '0.5rem',
